@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.svg" width="72" alt="CoT Translator Logo" />
+<img src="assets/logo.svg" width="88" alt="CoT Translator Logo" />
 
 # Antigravity CoT Translator
 
@@ -18,9 +18,18 @@ English | [简体中文](README.zh-CN.md)
 
 <br />
 
-<img src="assets/screenshots/hero-warm-parchment.png" alt="Warm Parchment Editorial Atelier bilingual CoT translation canvas" width="96%" />
+<img src="assets/banner.png" alt="Antigravity CoT Translator — One chain of thought, every native language" width="100%" />
 
 </div>
+
+### Live Interface Showcase
+
+<div align="center">
+  <img src="assets/screenshots/hero-warm-parchment.png" alt="Warm Parchment Editorial Atelier bilingual CoT translation canvas" width="96%" /><br />
+  <sub><strong>Warm Parchment Editorial Atelier</strong> — interlinear bilingual CoT canvas with shared code blocks and terracotta callouts</sub>
+</div>
+
+<br />
 
 <table>
   <tr>

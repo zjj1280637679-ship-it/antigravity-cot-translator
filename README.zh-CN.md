@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.svg" width="72" alt="CoT Translator Logo" />
+<img src="assets/logo.svg" width="88" alt="CoT Translator Logo" />
 
 # Antigravity 思考翻译画布 (CoT Translator)
 
@@ -18,9 +18,18 @@
 
 <br />
 
-<img src="assets/screenshots/hero-warm-parchment.png" alt="Warm Parchment 暖纸编辑室双语思考翻译画布" width="96%" />
+<img src="assets/banner.png" alt="Antigravity CoT Translator — 同一条思维链，每一种母语" width="100%" />
 
 </div>
+
+### 实机界面一览
+
+<div align="center">
+  <img src="assets/screenshots/hero-warm-parchment.png" alt="Warm Parchment 暖纸编辑室双语思考翻译画布" width="96%" /><br />
+  <sub><strong>Warm Parchment 暖纸编辑室</strong> — 行间双语思考画布、共享代码块与陶土强调框</sub>
+</div>
+
+<br />
 
 <table>
   <tr>
