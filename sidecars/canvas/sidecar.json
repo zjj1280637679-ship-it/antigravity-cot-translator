@@ -1,0 +1,18 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "CoT Translator",
+  "description": "Real-time 12-language Chain-of-Thought translation canvas in Editorial Atelier style, supporting 4 stackable output paths, bilingual split/stacked reading, and multi-engine fallback.",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "CoT Translator",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "CoT Translator"
+      }
+    ]
+  }
+}

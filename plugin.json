@@ -1,0 +1,12 @@
+{
+  "name": "cot-translator",
+  "displayName": "CoT Translator (思考翻译画布)",
+  "description": "Real-time 12-language Chain-of-Thought (CoT) translator for Antigravity with an Editorial Atelier Aux-Pane canvas, 4 stackable output paths (sidebar canvas, per-step inline, turn-end summary, bilingual Markdown archive), and Bing / Google / DeepSeek / OpenAI-compatible engines.",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "/cot-translator",
+    "Open the CoT Translator canvas to configure target language, output paths, and translation engines",
+    "打开思考翻译画布，切换 12 语种目标语言与多路径叠加翻译设置"
+  ]
+}

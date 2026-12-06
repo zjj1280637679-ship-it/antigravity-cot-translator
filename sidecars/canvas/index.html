@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="sepia" data-font-scale="comfortable">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="app.title">思考翻译画布</title>
+  <script src="/preload.js"></script>
+  <link rel="stylesheet" href="/styles.css?v=7" />
+</head>
+<body>
+  <div id="appShell" class="app-shell" data-zen="0">
+    <!-- Editorial Atelier Quiet Single-Row Topbar (44px) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span id="statusDot" class="status-dot idle" data-i18n-title="status.idle" title="待机中"></span>
+        <div class="brand-title" data-i18n="app.title">思考翻译画布</div>
+        <label class="lang-pair-pill" data-i18n-title="quick.targetLangTitle" title="快速切换目标翻译语言">
+          <span class="lang-pair-src hide-xs" aria-hidden="true">Auto</span>
+          <span class="quick-prefix" aria-hidden="true">→</span>
+          <select id="quickTargetLangSelect" class="quick-select" aria-label="Target language"></select>
+        </label>
+      </div>
+
+      <div class="topbar-right">
+        <div class="seg-group" id="globalViewSeg" role="group" data-i18n-aria="view.aria" aria-label="视图模式">
+          <button type="button" data-view="translated" class="seg-btn active" data-i18n="view.translated">译文</button>
+          <button type="button" data-view="bilingual" class="seg-btn" data-i18n="view.bilingual">双语</button>
+          <button type="button" data-view="original" class="seg-btn" data-i18n="view.original">原文</button>
+        </div>
+
+        <label class="quiet-select-wrap hide-xs" data-i18n-title="quick.uiLangTitle" title="切换界面显示语言">
+          <span class="quick-prefix" aria-hidden="true">🌐</span>
+          <select id="quickUiLangSelect" class="quick-select" aria-label="UI language"></select>
+        </label>
+
+        <button type="button" id="quickThemeBtn" class="icon-btn icon-only hide-xs" data-i18n-title="quick.themeTitle" title="切换主题" aria-label="Cycle theme">
+          <span id="quickThemeIcon" aria-hidden="true">📜</span>
+        </button>
+
+        <button type="button" id="toggleToolsBtn" class="icon-btn icon-only has-badge" data-i18n-title="btn.toolsToggleTitle" title="展开 / 收起搜索与筛选工具栏 (/)" aria-expanded="false" aria-controls="toolsDrawer">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span id="toolsActiveBadge" class="btn-dot-badge hidden"></span>
+        </button>
+
+        <button type="button" id="openCmdPaletteBtn" class="icon-btn cmd-k-btn" data-i18n-title="btn.cmdPaletteTitle" title="打开命令面板 (Ctrl+K / ⌘K)" aria-label="Command palette">
+          <kbd>⌘K</kbd>
+        </button>
+
+        <button type="button" id="openSettingsBtn" class="icon-btn icon-only-sm" data-i18n-title="btn.settingsTitle" title="打开语言、外观、多路径与翻译引擎设置" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="settings-btn-label" data-i18n="btn.settings">设置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Search / Session / Filter Drawer (collapsed by default) -->
+    <div id="toolsDrawer" class="tools-drawer is-collapsed" aria-hidden="true">
+      <div class="tools-drawer-inner">
+        <div class="subbar">
+          <select id="convSelect" class="conv-select" data-i18n-title="conv.selectTitle" title="选择监听的会话"></select>
+          <div class="subbar-actions">
+            <div class="search-wrap">
+              <input id="searchInput" class="search-input" type="search" data-i18n-placeholder="search.placeholder" placeholder="筛选思考内容… (/)" />
+            </div>
+            <button type="button" id="translateAllBtn" class="mini-btn" data-i18n="btn.translateAll" data-i18n-title="btn.translateAllTitle" title="翻译本会话全部未翻译步骤">全译</button>
+            <button type="button" id="exportNowBtn" class="mini-btn" data-i18n="btn.exportNow" data-i18n-title="btn.exportNowTitle" title="立即导出双语 Markdown">导出</button>
+            <button type="button" id="foldAllBtn" class="mini-btn" data-i18n="btn.foldAll" data-i18n-title="btn.foldAllTitle" title="折叠或展开所有思考步骤">全折叠</button>
+            <div class="shortcuts-anchor">
+              <button type="button" id="shortcutsHelpBtn" class="mini-btn icon-mini" data-i18n-title="btn.shortcutsTitle" title="键盘快捷键 (?)" aria-label="Keyboard shortcuts">?</button>
+              <div id="shortcutsPopover" class="shortcuts-popover hidden" role="tooltip">
+                <div class="shortcuts-title" data-i18n="shortcuts.title">键盘快捷键</div>
+                <div class="shortcut-row"><kbd>⌘K</kbd><span data-i18n="shortcuts.cmdk">打开全局命令面板</span></div>
+                <div class="shortcut-row"><kbd>/</kbd><span data-i18n="shortcuts.search">聚焦搜索框</span></div>
+                <div class="shortcut-row"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span data-i18n="shortcuts.view">切换 译文 / 双语 / 原文</span></div>
+                <div class="shortcut-row"><kbd>z</kbd><span data-i18n="shortcuts.zen">切换专注阅读模式 (Zen)</span></div>
+                <div class="shortcut-row"><kbd>j</kbd><kbd>k</kbd><span data-i18n="shortcuts.nav">上 / 下一张思考卡片</span></div>
+                <div class="shortcut-row"><kbd>Esc</kbd><span data-i18n="shortcuts.esc">关闭抽屉或清空搜索</span></div>
+                <div class="shortcut-row"><kbd>?</kbd><span data-i18n="shortcuts.help">显示 / 隐藏快捷键说明</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div id="filterBar" class="filter-bar" role="tablist" aria-label="Step filters">
+            <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">
+              <span data-i18n="filter.all">全部</span>
+              <span class="pill-count" data-count-for="all">0</span>
+            </button>
+            <button type="button" class="filter-pill" data-filter="starred" role="tab" aria-selected="false">
+              <span data-i18n="filter.starred">★ 星标</span>
+              <span class="pill-count" data-count-for="starred">0</span>
+            </button>
+            <button type="button" class="filter-pill" data-filter="untranslated" role="tab" aria-selected="false">
+              <span data-i18n="filter.untranslated">未译</span>
+              <span class="pill-count" data-count-for="untranslated">0</span>
+            </button>
+            <button type="button" class="filter-pill" data-filter="failed" role="tab" aria-selected="false">
+              <span data-i18n="filter.failed">失败</span>
+              <span class="pill-count" data-count-for="failed">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zen Mode Floating Exit Pill -->
+    <button type="button" id="exitZenBtn" class="zen-exit-pill hidden" data-i18n="btn.zenExit">退出专注 · z</button>
+
+    <!-- Main Scrollable Reading Canvas -->
+    <main id="feedContainer" class="feed-container">
+      <div id="emptyState" class="empty-state">
+        <div id="emptyIcon" class="empty-icon" data-i18n="empty.icon">译</div>
+        <div id="emptyTitle" class="empty-title" data-i18n="empty.title">等待捕获思考过程…</div>
+        <div id="emptyDesc" class="empty-desc" data-i18n="empty.desc">
+          当模型生成思考步骤时，这里会自动按步骤实时翻译并展示。点击右上角「设置」可自由配置语言、阅读外观、多路径输出与翻译源策略。
+        </div>
+      </div>
+      <div id="stepsList" class="steps-list"></div>
+    </main>
+
+    <!-- Smart Scroll-Lock Floating Pill -->
+    <button type="button" id="jumpLatestPill" class="jump-latest-pill hidden" aria-live="polite">
+      ↓ Jump to latest
+    </button>
+
+    <!-- Refined 26px Bottom Status & Telemetry Footer -->
+    <footer class="status-footer">
+      <div id="activePathsRow" class="path-badges"></div>
+      <div id="engineStrip" class="engine-strip"></div>
+    </footer>
+
+    <!-- Fuzzy Command Palette (Ctrl+K / Cmd+K) -->
+    <div id="cmdBackdrop" class="cmd-backdrop hidden" aria-hidden="true"></div>
+    <div id="commandPalette" class="cmd-palette hidden" role="dialog" aria-modal="true" aria-label="Command Palette">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prompt" aria-hidden="true">⌘</span>
+        <input id="cmdInput" class="cmd-input" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="cmd.placeholder" placeholder="输入命令、语言、主题或操作…" />
+        <kbd class="cmd-esc-hint">Esc</kbd>
+      </div>
+      <div id="cmdList" class="cmd-list" role="listbox"></div>
+    </div>
+
+    <!-- Settings Drawer Overlay -->
+    <div id="settingsBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+    <aside id="settingsDrawer" class="settings-drawer hidden" role="dialog" aria-modal="true" data-i18n-aria="drawer.title" aria-label="偏好与翻译引擎设置">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-title" data-i18n="drawer.title">偏好与翻译引擎设置</div>
+          <div class="drawer-sub" data-i18n="drawer.sub">侧边栏画布与 Hook 共享配置，保存后立即生效</div>
+        </div>
+        <button type="button" id="closeSettingsBtn" class="icon-btn icon-only" data-i18n-aria="drawer.closeAria" aria-label="关闭设置">✕</button>
+      </div>
+
+      <div id="settingsBody" class="drawer-body">
+        <!-- Populated by app.js -->
+      </div>
+
+      <div class="drawer-footer">
+        <span id="dirtyBadge" class="dirty-badge hidden" data-i18n="drawer.dirty">有未保存修改</span>
+        <div class="drawer-footer-btns">
+          <button type="button" id="discardSettingsBtn" class="btn-secondary" data-i18n="drawer.discard">放弃</button>
+          <button type="button" id="saveSettingsBtn" class="btn-primary" data-i18n="drawer.save">保存并生效</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+  <script src="/i18n-ui.js?v=7"></script>
+  <script src="/app.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+name: Bug Report
+description: Report a bug in CoT Translator (sidecar canvas, hooks, translation engines, or i18n)
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting a bug! Please share the details below so we can reproduce it quickly.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js Version
+      placeholder: e.g. v22.15.0
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Area
+      options:
+        - Aux-Pane Canvas UI (sidecars/canvas)
+        - Translation Engines (Bing / Google / DeepSeek / OpenAI-compatible)
+        - Multi-Language / i18n / RTL
+        - Inline Hook Injection / Turn Summary
+        - Markdown Export
+        - Installer / Packaging
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and expected behavior clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open CoT Translator Aux-Pane
+        2. Switch target language to ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console / Error Output (Optional)
+      description: Please redact any personal API keys before pasting logs.
+      render: text

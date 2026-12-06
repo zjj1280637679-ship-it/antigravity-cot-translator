@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+  </defs>
+  <!-- ~10% empty margin baked in -->
+  <rect x="13" y="13" width="102" height="102" rx="24" fill="url(#bgGrad)" />
+  <!-- Thinking bubble silhouette -->
+  <path d="M35 36h44a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H56l-13 11v-11h-8a10 10 0 0 1-10-10V46a10 10 0 0 1 10-10z" fill="#FFFFFF" fill-opacity="0.16" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" />
+  <!-- "A" -> "译" bilingual glyph -->
+  <text x="42" y="65" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700">A</text>
+  <path d="M60 57h11m-4-4 4 4-4 4" fill="none" stroke="#93C5FD" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="74" y="67" fill="#FFFFFF" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="24" font-weight="700">译</text>
+  <!-- Stacked multi-path bars -->
+  <rect x="34" y="96" width="18" height="5" rx="2.5" fill="#93C5FD" />
+  <rect x="55" y="96" width="18" height="5" rx="2.5" fill="#6EE7B7" />
+  <rect x="76" y="96" width="18" height="5" rx="2.5" fill="#FCD34D" />
+</svg>

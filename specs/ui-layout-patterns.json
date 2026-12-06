@@ -1,0 +1,532 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": "1.0.0",
+  "pluginId": "cot-translator",
+  "pluginName": "思考翻译画布 (CoT Translator)",
+  "generatedAt": "2026-12-06T15:50:00+08:00",
+  "studyDocument": "docs/UI_LAYOUT_BENCHMARK_STUDY.md",
+  "alignedUsabilitySpec": "specs/usability-targets.json",
+  "benchmarkCount": 8,
+  "benchmarks": [
+    {
+      "id": "L-01",
+      "track": "A",
+      "name": "Claude (Anthropic) — Extended Thinking + Artifacts Split Canvas",
+      "archetype": "Editorial Reasoning Accordion + Resizable Split Workspace",
+      "chromeHeightBudgetPx": "40-48px",
+      "chromeRatioPercent": "5-6%",
+      "narrowPaneFitness360px": {
+        "score": 4,
+        "notes": "Single-line collapsible thinking accordion degrades cleanly in narrow threads; Artifacts pane switches from side-by-side to overlay/drawer below desktop breakpoints."
+      },
+      "widePaneFitness1200px": {
+        "score": 5,
+        "notes": "Signature ~45/55 or 50/50 split canvas separates linear dialogue from live rendered document/code artifacts with calm editorial reading measure."
+      },
+      "signatureMechanisms": [
+        "Compact temporal thinking accordion ('Thinking...' -> 'Thought for Xs') with zero-jitter CSS grid height transition (grid-template-rows: 0fr -> 1fr)",
+        "Progressive disclosure summary line when collapsed vs full structured trace on demand",
+        "Warm parchment canvas (#f5f4ed / #faf9f5), olive-warm neutral ramp, single terracotta accent (#c96442), and 1px hairline ring depth (0 0 0 1px)",
+        "Pointer-event drag shield (data-pane-dragging) and expansion mutex preventing layout thrashing during concurrent streaming"
+      ],
+      "visualCraftTokens": {
+        "surfaceStyle": "Warm literary parchment + soft charcoal dark with zero neon gradients",
+        "typography": "Editorial serif for prose voice paired with clean sans for UI chrome and monospace for code",
+        "borderSystem": "1px hairlines and ring shadows rather than heavy drop shadows"
+      },
+      "interactionChoreography": [
+        "Streams a concise live reasoning summary inside a bounded container, then settles into a calm 1-line collapsed accordion once complete",
+        "Dragging the split divider applies pointer-event shields to embedded views so resizing stays 60fps"
+      ],
+      "adoptForCotTranslator": [
+        {
+          "targetId": "O-AES-04",
+          "pattern": "Use CSS grid-template-rows (0fr -> 1fr) for smooth zero-jitter step collapse/expand instead of abrupt max-height clipping."
+        },
+        {
+          "targetId": "O-PREF-02",
+          "pattern": "Add 1-line progressive-disclosure summary preview ('Step # · first-sentence summary · provider') for collapsed completed steps."
+        },
+        {
+          "targetId": "O-AES-01",
+          "pattern": "Refine light/sepia surfaces with warm-neutral hairlines and ring-based borders, reserving accent color strictly for active translation state."
+        }
+      ],
+      "antiPatternsToAvoid": [
+        "Do NOT collapse the active/latest reasoning step by default in cot-translator (our Aux-Pane exists specifically so the user can watch live translated thinking without extra clicks).",
+        "Do NOT replace raw translated thoughts with opaque lossy summaries—summaries belong only on collapsed headers while full translated prose remains intact."
+      ]
+    },
+    {
+      "id": "L-02",
+      "track": "A",
+      "name": "DeepSeek R1 / ChatGPT o-series / Google AI Studio — Thought Stream",
+      "archetype": "Vertical Reasoning Rail & Temporal Step Stream",
+      "chromeHeightBudgetPx": "32-44px",
+      "chromeRatioPercent": "4-5%",
+      "narrowPaneFitness360px": {
+        "score": 5,
+        "notes": "Vertical rail + indented prose + single-line 'Thought for Xs' header scales down effortlessly to 320px sidebars without wrapping."
+      },
+      "widePaneFitness1200px": {
+        "score": 4,
+        "notes": "Clean centered thought column with clear visual subordination between reasoning trace and final response; benefits from a max reading measure cap."
+      },
+      "signatureMechanisms": [
+        "Continuous 1-2px vertical timeline/border rail visually threading sequential reasoning steps and tool calls",
+        "Muted secondary typography (lower contrast / slightly smaller scale) establishing clear hierarchy between internal thought and primary output",
+        "Temporal status header ('Thinking...' with soft shimmer -> 'Thought for 14s · 4 steps') plus per-step state icons (pending/active/complete)",
+        "Google AI Studio developer telemetry integration: step duration, reasoning token budget, and tool-call boundaries"
+      ],
+      "visualCraftTokens": {
+        "surfaceStyle": "Subtle recessed or border-left indented rail inside main canvas; zero heavy card chrome per sub-thought",
+        "typography": "Clean sans/CJK with muted dim ink for reasoning trail and tabular-nums for duration/step counters",
+        "borderSystem": "Left accent rail (border-inline-start: 2px solid) replacing heavy 4-sided card boxes"
+      },
+      "interactionChoreography": [
+        "Streaming state renders active glowing dot/shimmer header; on completion smoothly transitions to static duration badge with zero CLS",
+        "Individual steps inside a turn chain vertically along the rail, distinguishing intermediate tool-use thoughts from final-answer thoughts"
+      ],
+      "adoptForCotTranslator": [
+        {
+          "targetId": "O-AES-04",
+          "pattern": "Introduce a subtle vertical reasoning rail connecting steps within the same Turn, with node status dots (translating/ready/skipped/error)."
+        },
+        {
+          "targetId": "O-OBS-02",
+          "pattern": "Surface compact step-level metadata (translation latency/status + tool call pills) inline on a single slim header row."
+        },
+        {
+          "targetId": "O-AES-02",
+          "pattern": "Keep bilingual original text visually subordinate to translated prose via calibrated muted ink rather than harsh boxes."
+        }
+      ],
+      "antiPatternsToAvoid": [
+        "Do NOT over-mute the translated thinking prose itself—unlike a main chat window where CoT is secondary to the final answer, in cot-translator the translated thinking IS the primary reading object.",
+        "Do NOT dump raw unfiltered markdown streams without structured headings/code containers."
+      ]
+    },
+    {
+      "id": "L-03",
+      "track": "A",
+      "name": "Immersive Translate (沉浸式翻译) / DeepL Pro — Bilingual Reading UI",
+      "archetype": "In-Place Interlinear Bilingual Reading & Terminology Control",
+      "chromeHeightBudgetPx": "28-40px (floating pill / minimal header)",
+      "chromeRatioPercent": "3-5%",
+      "narrowPaneFitness360px": {
+        "score": 5,
+        "notes": "Interlinear paragraph-below-paragraph bilingual styles (blockquote / left-border / dashed-underline / weakening) excel in narrow panes."
+      },
+      "widePaneFitness1200px": {
+        "score": 5,
+        "notes": "Dual-pane PDF/document view with synchronized paragraph correspondence and effortless source<->target language pill switcher."
+      },
+      "signatureMechanisms": [
+        "Selectable bilingual visual treatments: left-border blockquote, subtle dashed underline, weakened original contrast, or clean interlinear divider",
+        "Bidirectional hover-synced paragraph/sentence correspondence highlighting counterpart blocks without eye hunting",
+        "Compact source -> target language pill switcher with one-click swap and instant engine selector",
+        "First-class glossary chip affordances ensuring domain terms/acronyms remain consistently protected across paragraphs"
+      ],
+      "visualCraftTokens": {
+        "surfaceStyle": "Content-first minimal chrome; visual distinction via subtle accent left-bar, opacity ramp, or delicate dashed dividers",
+        "typography": "Paired source/target scale differentiation (e.g. target 100% weight/contrast, source 90% size & muted dim ink)",
+        "borderSystem": "border-inline-start accent rail and 1px dashed paragraph separators"
+      },
+      "interactionChoreography": [
+        "Hovering a translated paragraph softly illuminates its aligned source paragraph (and vice versa)",
+        "Language pair changes trigger non-blocking progressive re-translation while preserving reading position",
+        "Glossary terms appear as inspectable/editable domain chips rather than buried textareas"
+      ],
+      "adoptForCotTranslator": [
+        {
+          "targetId": "O-PREF-02",
+          "pattern": "Add hover-linked counterpart highlighting on .bilingual-row and selectable bilingual visual style presets (Clean Blockquote / Subtle Weakening / Parallel Split)."
+        },
+        {
+          "targetId": "O-OPS-01",
+          "pattern": "Tighten the quick target language switcher into a crisp source->target pill (e.g. 'Auto → 简体中文 ▾') in a unified single-row topbar."
+        },
+        {
+          "targetId": "O-PREF-03",
+          "pattern": "Upgrade glossaryTerms input in Settings Drawer with visual tag chips preview and quick-add affordance."
+        }
+      ],
+      "antiPatternsToAvoid": [
+        "Do NOT inject noisy floating hover popups on every mouseover inside dense code-heavy CoT streams (causes visual clutter violating N-05).",
+        "Do NOT require separate consumer vs API key confusion without clear inline readiness hints."
+      ]
+    },
+    {
+      "id": "L-04",
+      "track": "A",
+      "name": "LangSmith / Langfuse / Arize Phoenix — LLM Trace Inspector",
+      "archetype": "Hierarchical Agent Trace & Telemetry Observability Workbench",
+      "chromeHeightBudgetPx": "44-52px overview header + optional tree rail",
+      "chromeRatioPercent": "6-8%",
+      "narrowPaneFitness360px": {
+        "score": 3,
+        "notes": "Full tree + detail split pane + horizontal waterfall bars require >=900px; narrow panes must degrade to turn-grouped collapsible lists with compact telemetry pills."
+      },
+      "widePaneFitness1200px": {
+        "score": 5,
+        "notes": "Master-detail split (left Turn/Step outline tree + right rich step reader) with instant status filtering and per-step latency/provider/cache pills."
+      },
+      "signatureMechanisms": [
+        "Hierarchical Turn -> Step -> Tool Call grouping with visual connector lines instead of flat chronological step dumps",
+        "Semantic color-coded telemetry pills: provider/model chip, latency/cache-hit badge, tool-call chip, and health status (OK / SKIPPED / ERROR)",
+        "Instant error/status triage filters paired with overview counters in tabular-nums",
+        "Wide-pane optional outline rail for jumping directly to Step N in 50+ step agent runs"
+      ],
+      "visualCraftTokens": {
+        "surfaceStyle": "Crisp high-information-density developer panels with neutral backgrounds and strictly semantic status hues (green/amber/red)",
+        "typography": "Monospace tabular-nums for step IDs, latency ms, cache counts, and model identifiers",
+        "borderSystem": "1px tree connector lines and compact rounded 5px telemetry chips"
+      },
+      "interactionChoreography": [
+        "Clicking a Turn or error pill jumps directly to the failing span with clear error callout and retry action",
+        "Toggle between Flat Stream and Turn-Grouped Outline when sessions exceed ~15 steps"
+      ],
+      "adoptForCotTranslator": [
+        {
+          "targetId": "O-OBS-01",
+          "pattern": "Compact session telemetry into scannable micro-pills (steps · translated · cache · queue) on a slim footer or collapsible status bar instead of consuming a full 3rd top chrome row."
+        },
+        {
+          "targetId": "O-OBS-02",
+          "pattern": "Add cache-hit vs live-fetch indicator + latency/model pill on translated cards when showMeta is enabled."
+        },
+        {
+          "targetId": "O-OPS-04",
+          "pattern": "In wide viewports (>=1100px), offer an optional toggleable Turn/Step mini-outline rail for rapid navigation across long multi-turn sessions."
+        }
+      ],
+      "antiPatternsToAvoid": [
+        "Do NOT force a 2-column tree-plus-inspector layout or horizontal Gantt waterfall inside a 360-480px IDE Aux-Pane—it starves prose width.",
+        "Do NOT overload every card header with 6+ telemetry chips; cap visible card metadata to 2-3 high-signal pills."
+      ]
+    },
+    {
+      "id": "L-05",
+      "track": "B",
+      "name": "Linear / Raycast — Chrome-Minimal Precision & Command-First Density",
+      "archetype": "Minimal-Chrome Single-Row Header + Command Palette Overlay",
+      "chromeHeightBudgetPx": "36-44px",
+      "chromeRatioPercent": "4-5%",
+      "narrowPaneFitness360px": {
+        "score": 5,
+        "notes": "Single 40px bar + Cmd/Ctrl+K command palette prevents multi-row toolbar wrapping in 320-420px Aux-Panes."
+      },
+      "widePaneFitness1200px": {
+        "score": 5,
+        "notes": "Ultra-clean monochrome canvas with surgical accent color and rapid keyboard-driven actions."
+      },
+      "signatureMechanisms": [
+        "36-44px single-row primary chrome bar; secondary controls live in a blurred Ctrl+K / Cmd+K command palette or on-demand search/filter drawer",
+        "Layered obsidian surface ladder (#08090a -> #0f1011 -> #18191a) with 4-step monochrome text ramp and a single surgical accent hue",
+        "Zero heavy dark-mode box-shadows; crisp 1px rgba(255,255,255,0.06) hairlines and tight -0.015em heading tracking",
+        "Consistent focus-ring keyboard flow with monospaced <kbd> shortcut hints"
+      ],
+      "visualCraftTokens": {
+        "surfaceStyle": "Layered matte obsidian surfaces with 6% white hairlines and zero shadow bloat",
+        "typography": "Inter/system sans with tight negative tracking on headers and tabular monospace <kbd> chips",
+        "borderSystem": "1px solid rgba(255,255,255,0.06) hairline dividers"
+      },
+      "interactionChoreography": [
+        "Pressing Ctrl+K / Cmd+K opens a centered frosted command palette for switching target language, cycling themes, toggling bilingual layout, folding all, exporting, or clearing cache",
+        "Secondary filter/search row slides open only when '/' or the filter icon is triggered, keeping default chrome razor-thin"
+      ],
+      "adoptForCotTranslator": [
+        {
+          "targetId": "O-OPS-01",
+          "pattern": "Compress current 3-row stacked header chrome (~118px desktop / 160-210px narrow Aux-Pane) into a 40px primary bar + toggleable search/filter drawer, reclaiming 80-130px vertical reading space."
+        },
+        {
+          "targetId": "O-OPS-04",
+          "pattern": "Add a lightweight Ctrl+K / Cmd+K command bar for power actions (switch language, theme, bilingual layout, export, fold all, clear cache)."
+        },
+        {
+          "targetId": "O-AES-01",
+          "pattern": "Refine dark-mode card borders to 1px rgba(255,255,255,0.06) hairlines without shadow blur and mute non-active path pills to monochrome-with-dot."
+        }
+      ],
+      "antiPatternsToAvoid": [
+        "Do NOT hide target language selector or Translated/Bilingual/Original view toggle exclusively inside Ctrl+K—keep both 1-click visible.",
+        "Do NOT apply ultra-low-contrast muted grays (#62666d) to translated prose or bilingual original text."
+      ]
+    },
+    {
+      "id": "L-06",
+      "track": "B",
+      "name": "Zed / Cursor — Agent Side-Pane Ergonomics & Progressive Timeline",
+      "archetype": "Narrow-Width IDE Aux-Pane Timeline with Sticky Turn Anchors",
+      "chromeHeightBudgetPx": "32-36px header + 26px bottom status strip",
+      "chromeRatioPercent": "7%",
+      "narrowPaneFitness360px": {
+        "score": 5,
+        "notes": "Purpose-built for 320-420px IDE sidebars: sticky turn headers, compact single-line collapsed steps, hover/overflow card actions, and min-width: 0 overflow safety."
+      },
+      "widePaneFitness1200px": {
+        "score": 4,
+        "notes": "Clean chronological narrative; pairs best with reading-measure cap or side-by-side bilingual layout when widened."
+      },
+      "signatureMechanisms": [
+        "Sticky turn headers (position: sticky; top: 0; backdrop-filter: blur(6px)) keeping the user prompt anchored while scrolling multi-step turns",
+        "Vertical 1px timeline rail with node status dots linking sequential steps and compact tool-call pills",
+        "Single-line 32-36px collapsed completed steps (Step # + first-sentence preview + status badge) vs expanded active step",
+        "Strict narrow-pane overflow hygiene: min-width: 0 on flex children, overflow-wrap: anywhere on file paths, horizontal-scroll-only <pre> code blocks"
+      ],
+      "visualCraftTokens": {
+        "surfaceStyle": "Tight 6-8px vertical cadence with <=12px side padding to maximize usable text width inside 340-400px panes",
+        "typography": "Compact UI labels paired with crisp readable prose and monospaced tool/file pills",
+        "borderSystem": "Subtle vertical timeline line + translucent sticky header bottom hairline"
+      },
+      "interactionChoreography": [
+        "Hover/focus reveals secondary card actions (Star, Copy, Retranslate) or folds them into an overflow '⋯' button at <=440px while keeping Collapse + View toggle always accessible",
+        "Bottom-pinned slim status strip carries engine/cache telemetry + jump-to-latest pill without eating top reading space"
+      ],
+      "adoptForCotTranslator": [
+        {
+          "targetId": "O-OPS-02",
+          "pattern": "Prevent .step-head from wrapping into 2-3 rows at 360px by revealing secondary card buttons on hover/focus or grouping into a '⋯' popover on narrow panes (@container / @media max-width: 460px)."
+        },
+        {
+          "targetId": "O-OBS-01",
+          "pattern": "Make .turn-divider sticky (position: sticky; top: 0) with subtle backdrop blur so users never lose turn context in long sessions, and move passive engine/cache telemetry to a slim 26px footer bar."
+        },
+        {
+          "targetId": "O-PREF-02",
+          "pattern": "Shrink collapsed steps cleanly into a single 32-36px summary row (Step # + 1-line snippet + status) instead of keeping a tall clipped 118px box."
+        }
+      ],
+      "antiPatternsToAvoid": [
+        "Do NOT leave verbose multi-line tool headers visible when a step is collapsed (known Zed narrow-pane clutter bug).",
+        "Do NOT destructively prune/compact historical reasoning steps—always allow full expansion on click."
+      ]
+    },
+    {
+      "id": "L-07",
+      "track": "B",
+      "name": "Readwise Reader / Notion — Distraction-Free Reading Canvas",
+      "archetype": "Long-Form Editorial Reading Column with Sacred Scroll & Zen Mode",
+      "chromeHeightBudgetPx": "0-36px (auto-quiet / Zen toggle)",
+      "chromeRatioPercent": "0-4%",
+      "narrowPaneFitness360px": {
+        "score": 4,
+        "notes": "Generous line-height and warm paper/sepia surfaces translate well to narrow panes when side margins collapse gracefully to 12px."
+      },
+      "widePaneFitness1200px": {
+        "score": 5,
+        "notes": "Centered 65-74ch optimal reading measure prevents 120+ character full-bleed lines that cause eye-tracking fatigue."
+      },
+      "signatureMechanisms": [
+        "Optimal line measure cap (max-width: 68-74ch; margin-inline: auto) for single-column prose on wide viewports, auto-widening to 120ch for side-by-side bilingual/dual-compare",
+        "Warm alabaster (#f6f5f1) & eye-care sepia parchment (#f6f1e7) paired with soft highlighter <mark> tints and generous 1.68-1.78 line-height",
+        "Zen / Reading Focus toggle ('z' shortcut) collapsing secondary chrome into a slim 32px bar for >94% pure reading canvas",
+        "Zero-yank scroll sanctity and margin bookmark indicators that never cause text reflow"
+      ],
+      "visualCraftTokens": {
+        "surfaceStyle": "Paper-inspired low-glare neutral surfaces with soft ink contrast (never harsh #000 on #fff)",
+        "typography": "68-74ch prose column, 1.68-1.78 line-height, 0.75-1em paragraph spacing, optional prose serif mode",
+        "borderSystem": "Whisper-quiet borders and margin-anchored star/pin indicators"
+      },
+      "interactionChoreography": [
+        "Single keystroke ('z') toggles Zen Focus mode while retaining Smart Scroll-Lock floating pill",
+        "Bookmarking/starring illuminates a margin bar without shifting card width or line wraps"
+      ],
+      "adoptForCotTranslator": [
+        {
+          "targetId": "O-AES-02",
+          "pattern": "Cap .steps-list reading measure at max-width: 74ch (centered) for single-column translated/original/stacked views, auto-expanding to max-width: 120ch for side-by-side bilingual or dual-compare modes."
+        },
+        {
+          "targetId": "O-OPS-04",
+          "pattern": "Add a Zen / Reading Focus toggle ('z' shortcut) that collapses subbar and telemetry bars to yield >94% reading canvas."
+        },
+        {
+          "targetId": "O-OPS-03",
+          "pattern": "Preserve Smart Scroll-Lock sanctity in Zen mode so incoming steps never yank the reader's gaze."
+        }
+      ],
+      "antiPatternsToAvoid": [
+        "Do NOT adopt paged/book-flip pagination—it breaks real-time streaming arrival of CoT reasoning steps.",
+        "Do NOT force heavy serif fonts by default onto CJK + code-dense technical thinking traces."
+      ]
+    },
+    {
+      "id": "L-08",
+      "track": "B",
+      "name": "VS Code (Monaco) / GitHub — Synchronized Split Diff & Gutter Alignment",
+      "archetype": "CSS-Grid Row-Aligned Parallel Comparison with Shared Anchors",
+      "chromeHeightBudgetPx": "32-38px",
+      "chromeRatioPercent": "4%",
+      "narrowPaneFitness360px": {
+        "score": 4,
+        "notes": "Degrades deterministically from 2-column parallel split to stacked unified rows below 520px."
+      },
+      "widePaneFitness1200px": {
+        "score": 5,
+        "notes": "Zero-drift paragraph/segment row alignment via CSS Grid handles ~35% CJK-vs-English length asymmetry with zero JS scroll loops."
+      },
+      "signatureMechanisms": [
+        "Per-segment shared CSS Grid row (grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr)) automatically equalizing row height without JS scrollTop mirroring",
+        "Hover-linked counterpart highlighting: hovering either translated or original cell highlights the entire aligned row",
+        "Central 18-20px gutter displaying subtle tabular segment indices (#1, #2, #3) or alignment markers",
+        "Shared code-block anchor: identical fenced code blocks span full width (grid-column: 1 / -1) instead of duplicating identically in both columns"
+      ],
+      "visualCraftTokens": {
+        "surfaceStyle": "Neutral split columns separated by a 1px hairline + 20px index gutter; soft accent hover tint instead of red/green diff noise",
+        "typography": "Aligned baseline rhythm across columns; strictly LTR isolated code anchors",
+        "borderSystem": "Hairline column divider + dashed inter-segment baseline separator"
+      },
+      "interactionChoreography": [
+        "Hovering any segment row softly highlights both parallel columns and its center gutter number",
+        "Optional draggable split ratio CSS variable (--split-ratio: 50%) lets users give translated prose 60% width vs 40% original"
+      ],
+      "adoptForCotTranslator": [
+        {
+          "targetId": "O-PREF-02",
+          "pattern": "Enhance .bilingual-layout-side_by_side .bilingual-row with a 20px center segment-index gutter (#1, #2) and hover-linked row highlight."
+        },
+        {
+          "targetId": "O-AES-03",
+          "pattern": "In renderBilingual(), render identical fenced code-only segments (original.trim() === translated.trim()) as a full-width grid-column: 1 / -1 shared code anchor, eliminating 2x duplication."
+        },
+        {
+          "targetId": "O-AES-04",
+          "pattern": "Upgrade dual_compare (.dual-grid) from two monolithic scrolling columns into segment-zipped CSS Grid rows so multi-paragraph primary vs secondary translations stay horizontally aligned."
+        }
+      ],
+      "antiPatternsToAvoid": [
+        "Do NOT build two independently scrolling panes synced via JS scrollTop listeners (causes jank, scroll feedback loops, and breaks Ctrl+F & Smart Scroll-Lock).",
+        "Do NOT paint red/green Git diff colors on translations—bilingual text represents equivalence, not deletion/insertion."
+      ]
+    }
+  ],
+  "currentDiagnosis": {
+    "evaluatedVersion": "cot-translator v2.1 (post usability & i18n upgrade)",
+    "strengthsAlreadyAchieved": [
+      "Dual-track multi-language sovereignty (5 UI locales + 12 target language presets + custom BCP-47 + multi-script detection)",
+      "4 refined themes (auto/dark/light/sepia), 3 font scales, XSS-safe Markdown + <mark> highlight, RTL dir='auto' + LTR code isolation",
+      "Smart Scroll-Lock with floating #jumpLatestPill, per-card star/collapse/copy/retranslate, filter pills, and keyboard shortcuts",
+      "Solid CSS Grid foundation for side-by-side bilingual rows (styles.css:855-868)"
+    ],
+    "gapsAgainstTop8Benchmarks": [
+      {
+        "id": "GAP-01",
+        "title": "3-Row Stacked Top Chrome Overhead in Narrow Aux-Panes",
+        "files": ["sidecars/canvas/index.html:13-97", "sidecars/canvas/styles.css:164-174,344-353,451-461"],
+        "symptom": "Permanent .topbar (~46px) + .subbar (~38px) + .telemetry-bar (~34px) consume ~118px on desktop and wrap to 160-210px (20-25% of viewport!) inside a 360px Antigravity Aux-Pane.",
+        "benchmarkRef": ["L-05", "L-06", "L-07"]
+      },
+      {
+        "id": "GAP-02",
+        "title": "Unbounded Full-Width Single-Column Reading Measure on Wide Screens",
+        "files": ["sidecars/canvas/styles.css:563-567"],
+        "symptom": ".steps-list stretches 100% width across 1280px viewports (~115-140ch per line) in translated/original/stacked views, increasing horizontal eye-tracking fatigue.",
+        "benchmarkRef": ["L-07", "L-01"]
+      },
+      {
+        "id": "GAP-03",
+        "title": "Non-Sticky Turn Dividers & Missing Vertical Reasoning Rail",
+        "files": ["sidecars/canvas/styles.css:569-594", "sidecars/canvas/app.js:750"],
+        "symptom": ".turn-divider scrolls immediately off-screen during long turns, and steps render as isolated boxed cards without a turn-grouped vertical timeline connector.",
+        "benchmarkRef": ["L-02", "L-04", "L-06"]
+      },
+      {
+        "id": "GAP-04",
+        "title": "Card Header Action Crowding at 360px & Tall Clipped Collapsed State",
+        "files": ["sidecars/canvas/styles.css:640-685,713-726", "sidecars/canvas/app.js:835"],
+        "symptom": ".step-head renders 5-7 buttons + badges wrapping to 2-3 lines at 360px; collapsed cards clip .step-body at 118px + expand bar (~180px total) instead of a compact 36px 1-line summary.",
+        "benchmarkRef": ["L-01", "L-06"]
+      },
+      {
+        "id": "GAP-05",
+        "title": "Missing Hover-Synced Bilingual Gutter, Shared Code Anchors & Row-Aligned Dual-Compare",
+        "files": ["sidecars/canvas/app.js:402,808", "sidecars/canvas/styles.css:835-894"],
+        "symptom": "Side-by-side bilingual rows lack hover-linked highlight and segment index gutter; identical code blocks duplicate across both columns; .dual-grid compares two monolithic panes that drift vertically on long multi-paragraph thoughts.",
+        "benchmarkRef": ["L-03", "L-08"]
+      },
+      {
+        "id": "GAP-06",
+        "title": "No Command Palette (Ctrl+K) or Zen Reading Mode ('z')",
+        "files": ["sidecars/canvas/index.html:62-72", "sidecars/canvas/app.js"],
+        "symptom": "Power actions (switching languages, cycling themes, toggling bilingual layout, folding all, exporting) still depend on permanent toolbar space or opening the Settings Drawer.",
+        "benchmarkRef": ["L-05", "L-07"]
+      }
+    ]
+  },
+  "v22Blueprint": [
+    {
+      "id": "BP-01",
+      "priority": "P0",
+      "title": "Single-Row Primary Chrome + Collapsible Search/Filter Drawer + Slim Footer Status Bar",
+      "mappedTargets": ["O-OPS-01", "O-OBS-01", "O-AES-01"],
+      "sourceBenchmarks": ["L-05", "L-06"],
+      "cssAndDomSpec": "Merge primary view segmented control, quick target language pill ('→ 简体中文 ▾'), filter/search toggle button, and settings trigger into a 40px .topbar; make .subbar + #filterBar a toggleable slide drawer (triggered by '/' or filter icon); relocate passive engine/cache telemetry to a 26px bottom .status-footer.",
+      "expectedImpact": "Reduces default top chrome from 118-210px down to 40px (reclaims 80-170px vertical reading canvas in 360px Aux-Panes)."
+    },
+    {
+      "id": "BP-02",
+      "priority": "P0",
+      "title": "Adaptive Reading Measure Cap (74ch Single / 120ch Parallel) + Zen Focus Mode ('z')",
+      "mappedTargets": ["O-AES-02", "O-OPS-04", "O-OPS-03"],
+      "sourceBenchmarks": ["L-07", "L-01"],
+      "cssAndDomSpec": "Set .steps-list { max-width: 74ch; margin-inline: auto; width: 100%; } by default and max-width: 120ch when .bilingual-layout-side_by_side or dual_compare is active; add 'z' shortcut toggling data-zen='1' to hide non-essential chrome (>94% reading area).",
+      "expectedImpact": "Eliminates 120ch+ full-bleed line fatigue on 1280px displays while keeping narrow sidebars 100% fluid."
+    },
+    {
+      "id": "BP-03",
+      "priority": "P0",
+      "title": "Hover-Synced Bilingual Gutter, Shared Full-Width Code Anchors & Row-Zipped Dual-Compare",
+      "mappedTargets": ["O-PREF-02", "O-AES-03", "O-AES-04"],
+      "sourceBenchmarks": ["L-03", "L-08"],
+      "cssAndDomSpec": "Upgrade .bilingual-layout-side_by_side .bilingual-row to grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr) with center #N gutter and .bilingual-row:hover accent tint; render identical code-only segments with grid-column: 1 / -1; zip primary.segments[i] & secondary.segments[i] in .dual-grid rows.",
+      "expectedImpact": "Zero vertical drift in both bilingual parallel and dual-engine compare views; 50% less vertical waste on shared code blocks."
+    },
+    {
+      "id": "BP-04",
+      "priority": "P1",
+      "title": "Sticky Turn Headers + Vertical Reasoning Timeline Rail",
+      "mappedTargets": ["O-OBS-01", "O-OBS-02", "O-AES-04"],
+      "sourceBenchmarks": ["L-02", "L-04", "L-06"],
+      "cssAndDomSpec": "Apply position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px) to .turn-divider; connect steps within each turn via a 1px border-inline-start timeline rail with semantic status dots.",
+      "expectedImpact": "Continuous turn-prompt context during deep multi-step scrolling and immediate visual trace continuity."
+    },
+    {
+      "id": "BP-05",
+      "priority": "P1",
+      "title": "Zero-Jitter Accordion Collapse (1-Line 36px Summary) + Narrow-Pane Overflow Card Actions",
+      "mappedTargets": ["O-OPS-02", "O-PREF-02", "O-AES-04"],
+      "sourceBenchmarks": ["L-01", "L-06"],
+      "cssAndDomSpec": "Replace 118px max-height clipping with CSS grid-template-rows (0fr -> 1fr) smooth collapse to a single 36px summary row (Step # + first-sentence excerpt + provider badge); on <=460px panes reveal Copy/Star/Retranslate on hover/focus or group into a compact '⋯' popover.",
+      "expectedImpact": "Cuts collapsed card footprint by ~75% and stops .step-head multi-row wrapping on 360px sidebars."
+    },
+    {
+      "id": "BP-06",
+      "priority": "P1",
+      "title": "Zero-Dependency Command Palette (Ctrl+K / Cmd+K)",
+      "mappedTargets": ["O-OPS-01", "O-OPS-04", "O-A11Y-02"],
+      "sourceBenchmarks": ["L-05"],
+      "cssAndDomSpec": "Add centered frosted command modal (role='dialog', aria-modal='true') bound to Ctrl+K / Cmd+K offering fuzzy filtering over language presets, themes, view modes, bilingual layout, fold/expand all, export MD, and cache clear with full arrow/Enter/Esc keyboard flow.",
+      "expectedImpact": "Sub-second keyboard workflow for power users while keeping topbar chrome minimal."
+    },
+    {
+      "id": "BP-07",
+      "priority": "P2",
+      "title": "Selectable Interlinear Bilingual Style Presets & Visual Glossary Tag Chips",
+      "mappedTargets": ["O-PREF-02", "O-PREF-03", "O-AES-01"],
+      "sourceBenchmarks": ["L-03"],
+      "cssAndDomSpec": "Offer 3 stacked bilingual visual presets (Left-Border Quote / Subtle Weakening / Dashed Divider) and render glossaryTerms as interactive add/remove pills above the raw comma-separated fallback.",
+      "expectedImpact": "Higher aesthetic personalization for bilingual readers and lower friction managing domain terminology."
+    },
+    {
+      "id": "BP-08",
+      "priority": "P2",
+      "title": "Wide-Screen Optional Turn/Step Outline Rail (>=1100px)",
+      "mappedTargets": ["O-OBS-01", "O-OPS-04"],
+      "sourceBenchmarks": ["L-04"],
+      "cssAndDomSpec": "At @media (min-width: 1100px), expose an opt-in 210px left outline rail listing Turn headings and Step status dots (ready/error/starred) for instant jump navigation in 30+ step sessions.",
+      "expectedImpact": "Effortless navigation across marathon agent sessions without compromising narrow Aux-Pane ergonomics."
+    }
+  ]
+}

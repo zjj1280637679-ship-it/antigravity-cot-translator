@@ -1,0 +1,6 @@
+{
+  "name": "cot-translator-sidecar",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "CoT Translator multi-path sidebar canvas sidecar for Google Antigravity"
+}

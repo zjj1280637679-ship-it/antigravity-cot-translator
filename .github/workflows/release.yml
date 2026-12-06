@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Package & Publish Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run syntax check
+        run: npm run lint:syntax
+
+      - name: Run deterministic offline verification suite
+        run: npm run test:offline
+
+      - name: Package installable plugin archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          PKG_DIR="dist/cot-translator"
+          mkdir -p "$PKG_DIR"
+          for item in plugin.json hooks.json package.json LICENSE README.md README.zh-CN.md assets hooks lib sidecars skills; do
+            if [ -e "$item" ]; then
+              cp -R "$item" "$PKG_DIR/$item"
+            fi
+          done
+          rm -rf "$PKG_DIR/assets/screenshots"
+          (cd dist && zip -r "../antigravity-cot-translator-${TAG}.zip" cot-translator)
+          tar -czf "antigravity-cot-translator-${TAG}.tar.gz" -C dist cot-translator
+          ls -lh "antigravity-cot-translator-${TAG}.zip" "antigravity-cot-translator-${TAG}.tar.gz"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" \
+            "antigravity-cot-translator-${TAG}.zip" \
+            "antigravity-cot-translator-${TAG}.tar.gz" \
+            --title "Antigravity CoT Translator ${TAG}" \
+            --generate-notes

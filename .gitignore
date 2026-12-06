@@ -1,0 +1,14 @@
+# Internal design prototypes & release planning (excluded from public lean repo)
+gallery/
+docs/OSS_RELEASE_PLAN.md
+
+# Dependencies & runtime data
+node_modules/
+.data/
+tmp/
+*.tmp
+*.log
+
+# OS junk
+.DS_Store
+Thumbs.db

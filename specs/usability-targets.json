@@ -1,0 +1,687 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": "1.0.0",
+  "pluginId": "cot-translator",
+  "pluginName": "思考翻译画布 (CoT Translator)",
+  "generatedAt": "2026-12-06T15:30:00+08:00",
+  "governanceSource": "Antigravity Human-Centered Design Principles (N-01..N-08)",
+  "scope": "Antigravity cot-translator 插件使用性优化本体与实际优化对象集合（5 大类 × 16 个可验证优化对象 O-*）",
+  "alignedHumanNeeds": [
+    {
+      "id": "N-01",
+      "title": "人类绝对主权与消极自由 (Human Sovereignty & Negative Liberty)",
+      "applicationToCotTranslator": "默认仅启用非侵入侧边栏画布，主聊天内联与本地归档默认关闭；阅读历史时 Smart Scroll-Lock 绝不强拽视口；UI 语言与翻译目标语言双轨解耦、完全由用户自主控制。"
+    },
+    {
+      "id": "N-02",
+      "title": "AI 实时行动可观测性 (Real-Time AI Observability)",
+      "applicationToCotTranslator": "会话级思考遥测状态带实时展示总步数/已译/跳过/失败计数、翻译队列与引擎就绪链路；单卡片透明标注译源、模型、跳过原因与错误恢复操作。"
+    },
+    {
+      "id": "N-03",
+      "title": "低打扰认知人体工学 (Distraction-Free Cognitive Ergonomics)",
+      "applicationToCotTranslator": "通过安全 Markdown 富排版、多档字号/行高韵律、超长思考自动折叠阈值、双语并排/上下版式与零抢滚设计，显著降低长时间审阅推理流的视觉与认知负荷。"
+    },
+    {
+      "id": "N-04",
+      "title": "审美工艺与个性化表达 (Aesthetic Craft & Self-Expression)",
+      "applicationToCotTranslator": "提供曜石深空 dark / 晨雾纸感 light / 暖色护眼 sepia / 跟随系统 auto 四套语义令牌主题、多语种混排字体栈、双向文字流自适应与精致状态微动效。"
+    },
+    {
+      "id": "N-05",
+      "title": "零视觉污染与单层清晰合成 (Zero Visual Pollution & Non-Stacking Clarity)",
+      "applicationToCotTranslator": "统一语义色彩与微阴影层级，消除硬编码高饱和边框与层叠光晕污染，所有连续微动效严格遵循 prefers-reduced-motion。"
+    },
+    {
+      "id": "N-06",
+      "title": "隐私边界与内容安全 (Privacy Boundary & Content Safety)",
+      "applicationToCotTranslator": "API Key 本地 0600 存储与前端 •••• 脱敏掩码；CoT 富文本与搜索高亮渲染器严格执行 escape-first 策略，彻底杜绝思维链文本中的 XSS 注入。"
+    },
+    {
+      "id": "N-07",
+      "title": "无损可逆与用户偏好绝对安全 (Non-Destructive Reversibility & Preference Safety)",
+      "applicationToCotTranslator": "POST /api/settings/reset 显式保证默认保留已存储的 API Key，仅在用户显式传 clearApiKeys: true 时清除密钥，且所有设置新增字段 100% 向后兼容 v1 配置。"
+    },
+    {
+      "id": "N-08",
+      "title": "IDE 原生零摩擦配置体验 (Zero-Friction IDE-Native Configuration)",
+      "applicationToCotTranslator": "顶栏/副栏高频直达快切带（目标语言、UI 语言、主题模式）将 4-5 步抽屉保存压缩为 1 次点选，窄屏 Aux-Pane 与宽屏视口自适应无错位。"
+    }
+  ],
+  "categories": [
+    {
+      "id": "CAT-I",
+      "key": "aesthetics",
+      "nameZh": "美学工艺",
+      "nameEn": "Aesthetics & Visual Craft",
+      "alignedNeeds": ["N-03", "N-04", "N-05", "N-06", "N-08"],
+      "description": "消除生硬视觉对比、原始纯文本堆砌与动画干扰，构建具备阅读级排版质感的多主题、多语种思维链画布。",
+      "targetIds": ["O-AES-01", "O-AES-02", "O-AES-03", "O-AES-04"]
+    },
+    {
+      "id": "CAT-II",
+      "key": "operability",
+      "nameZh": "操作性人体工学",
+      "nameEn": "Operability & Interaction Ergonomics",
+      "alignedNeeds": ["N-01", "N-02", "N-03", "N-08"],
+      "description": "消除高频切换摩擦、强制抢滚与长会话检索困难，提供顶栏直达快切、精细卡片动作、防抢滚锁、状态筛选与全键盘流。",
+      "targetIds": ["O-OPS-01", "O-OPS-02", "O-OPS-03", "O-OPS-04"]
+    },
+    {
+      "id": "CAT-III",
+      "key": "human_preferences",
+      "nameZh": "人类偏好与消极自由",
+      "nameEn": "Human Preferences, Sovereignty & Multi-Language",
+      "alignedNeeds": ["N-01", "N-03", "N-04", "N-06", "N-07", "N-08"],
+      "description": "建立 UI 界面语言与翻译目标语言解耦的双轨多语言主权体系，开放双语版式、认知折叠、翻译风格、专业术语保护与无损恢复默认能力。",
+      "targetIds": ["O-PREF-01", "O-PREF-02", "O-PREF-03", "O-PREF-04"]
+    },
+    {
+      "id": "CAT-IV",
+      "key": "observability",
+      "nameZh": "可观测性与信任透明度",
+      "nameEn": "Observability & Trust",
+      "alignedNeeds": ["N-02", "N-06"],
+      "description": "以会话级遥测状态带与卡片级溯源徽章消除翻译黑盒，让用户一眼看清翻译进度、命中缓存、跳过理由与故障恢复入口。",
+      "targetIds": ["O-OBS-01", "O-OBS-02"]
+    },
+    {
+      "id": "CAT-V",
+      "key": "cross_script_a11y",
+      "nameZh": "跨语种脚本适应性与无障碍",
+      "nameEn": "Cross-Script & A11y",
+      "alignedNeeds": ["N-01", "N-04", "N-08"],
+      "description": "保障阿拉伯语等 RTL 译文与 LTR 代码块自然共存，补齐键盘焦点可见性与语义化 ARIA 地标支持。",
+      "targetIds": ["O-A11Y-01", "O-A11Y-02"]
+    }
+  ],
+  "targets": [
+    {
+      "id": "O-AES-01",
+      "categoryId": "CAT-I",
+      "titleZh": "多主题色彩与表面语义令牌矩阵",
+      "titleEn": "Multi-Theme Semantic Color & Surface Token Matrix",
+      "priority": "P0",
+      "alignedNeeds": ["N-04", "N-05", "N-08"],
+      "currentBottlenecks": [
+        {
+          "file": "lib/settings.mjs",
+          "lines": "10, 64",
+          "symptom": "THEMES 仅包含 ['auto', 'dark', 'light']，缺失面向长时间阅读推理流的暖色护眼 sepia 主题。"
+        },
+        {
+          "file": "sidecars/canvas/styles.css",
+          "lines": "1-46, 143-146, 196, 311, 363-366, 425-426, 503, 608, 636, 781-782, 809-810",
+          "symptom": "多处组件边框与状态色硬编码深色 rgba 值与固定 Toast 底色 (#111827)，在浅色/护眼主题下产生生硬对比与层级割裂。"
+        },
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "102-105",
+          "symptom": "applyTheme() 仅识别 'light' 与 'dark'，无法解析并应用 'sepia' 主题。"
+        }
+      ],
+      "solution": "将 THEMES 扩展为 ['auto', 'dark', 'light', 'sepia']；在 styles.css 建立覆盖暗色(曜石深空 Obsidian Slate)、浅色(晨雾纸感 Warm Alabaster)与护眼(暖色羊皮纸 Warm Parchment #f6f1e7 / #2d261e)的完整语义色彩、边框与微阴影令牌矩阵，彻底移除硬编码 rgba 与重叠光晕。",
+      "mappedFiles": [
+        "lib/settings.mjs",
+        "sidecars/canvas/styles.css",
+        "sidecars/canvas/app.js",
+        "sidecars/canvas/index.html"
+      ],
+      "settingsKeys": ["paths.sidebar.theme"],
+      "verificationCriteria": [
+        "normalizeSettings() 与 saveSettings() 合法持久化 theme: 'sepia' 及其余 3 种值，非法值安全回退。",
+        "document.documentElement[data-theme] 在 auto/dark/light/sepia 间切换无控制台报错。",
+        "1280x860 浏览器实拍截图验证 dark / light / sepia 三套主题正文对比度清晰、无刺眼白底污染与光晕叠糊。"
+      ]
+    },
+    {
+      "id": "O-AES-02",
+      "categoryId": "CAT-I",
+      "titleZh": "多语种混排字体栈与阅读韵律",
+      "titleEn": "Multi-Script Typography Stack & Reading Rhythm",
+      "priority": "P1",
+      "alignedNeeds": ["N-03", "N-04"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/styles.css",
+          "lines": "22-23, 56-58, 388-393",
+          "symptom": "字号固定 13px、行高固定 1.55，无法在窄侧栏与宽屏间调节阅读密度；字体栈缺少日语、韩语、阿拉伯语优质回退；步骤编号与计数未启用 tabular-nums。"
+        },
+        {
+          "file": "lib/settings.mjs",
+          "lines": "57-65",
+          "symptom": "paths.sidebar 缺少 fontScale 偏好项。"
+        }
+      ],
+      "solution": "新增 FONT_SCALES = ['compact', 'comfortable', 'relaxed'] 与 paths.sidebar.fontScale（默认 'comfortable'），通过 :root[data-font-scale] 驱动正文与代码字号及行高（comfortable 行高 1.68）；补全 CJK/日/韩/西文/阿拉伯混排字体栈、tabular-nums 步号对齐与统一圆角微阴影层级。",
+      "mappedFiles": [
+        "lib/settings.mjs",
+        "sidecars/canvas/styles.css",
+        "sidecars/canvas/app.js"
+      ],
+      "settingsKeys": ["paths.sidebar.fontScale"],
+      "verificationCriteria": [
+        "settings.mjs 导出 FONT_SCALES 并持久化 paths.sidebar.fontScale。",
+        "切换 compact / comfortable / relaxed 实时更新 data-font-scale 属性及计算字体尺寸，窄屏无横向溢出。"
+      ]
+    },
+    {
+      "id": "O-AES-03",
+      "categoryId": "CAT-I",
+      "titleZh": "思考流安全富排版渲染器",
+      "titleEn": "XSS-Safe Rich Markdown Renderer for CoT Stream",
+      "priority": "P0",
+      "alignedNeeds": ["N-03", "N-04", "N-06"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "108-137",
+          "symptom": "renderMarkdown() 仅支持代码块、行内代码与粗斜体，标题 (#..####)、无序/有序列表、引用块 (>) 均以原始符号纯文本直出，长篇推理缺乏结构层次。"
+        },
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "263-273",
+          "symptom": "搜索仅过滤卡片，未在渲染输出中安全包裹 <mark> 关键词高亮。"
+        }
+      ],
+      "solution": "实现零依赖、严格 escape-first（所有文本先做 HTML 实体转义再做结构化解析）的轻量安全 Markdown 渲染器：支持标题 (h1-h4)、粗体、斜体、行内代码、代码块容器 (<pre class=\"cot-code\" dir=\"ltr\"><code>)、无序/有序列表、引用块，并安全注入 <mark class=\"search-hit\"> 搜索命中高亮，彻底免疫 <img onerror> 与 javascript: 伪协议。",
+      "mappedFiles": [
+        "sidecars/canvas/app.js",
+        "sidecars/canvas/styles.css"
+      ],
+      "settingsKeys": [],
+      "verificationCriteria": [
+        "注入 <img src=x onerror=alert(1)> 与 [x](javascript:alert(1)) 时输出纯转义惰性文本，零脚本执行、零恶意属性残留。",
+        "标题、有序/无序列表、引用块、代码块与搜索高亮 <mark> 均正确渲染为语义化 DOM 节点。"
+      ]
+    },
+    {
+      "id": "O-AES-04",
+      "categoryId": "CAT-I",
+      "titleZh": "状态微动效、骨架呼吸与双源对照对齐",
+      "titleEn": "Status Micro-Motion, Shimmer Feedback & Dual-Engine Alignment",
+      "priority": "P1",
+      "alignedNeeds": ["N-02", "N-03", "N-04", "N-05"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "227-234",
+          "symptom": "排队与流式翻译态仅为单行 emoji 提示文字，缺少柔和骨架呼吸与流式进度反馈。"
+        },
+        {
+          "file": "sidecars/canvas/styles.css",
+          "lines": "97-110, 287-307, 477-499",
+          "symptom": "@keyframes pulse 缺少 prefers-reduced-motion 降级保护；双源对照卡片缺少高度与头部节奏对齐；空状态较为简陋且写死中文。"
+        }
+      ],
+      "solution": "为翻译中卡片增加柔和脉冲/骨架呼吸微动效与分段进度指示；优化双源对照并排/上下卡片对齐与状态徽章视觉平衡；打造多语言精致空状态；全局添加 @media (prefers-reduced-motion: reduce) 暂停连续动效。",
+      "mappedFiles": [
+        "sidecars/canvas/styles.css",
+        "sidecars/canvas/app.js",
+        "sidecars/canvas/index.html"
+      ],
+      "settingsKeys": ["provider.mode", "provider.primary", "provider.secondary"],
+      "verificationCriteria": [
+        "styles.css 包含 @media (prefers-reduced-motion: reduce) 规则。",
+        "双引擎对照视图在宽屏并排对齐、窄屏自动堆叠无截断。"
+      ]
+    },
+    {
+      "id": "O-OPS-01",
+      "categoryId": "CAT-II",
+      "titleZh": "顶栏/副栏高频直达快切带",
+      "titleEn": "Topbar/Subbar High-Frequency Direct Quick-Switchers",
+      "priority": "P0",
+      "alignedNeeds": ["N-01", "N-08"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/index.html",
+          "lines": "13-45",
+          "symptom": "顶栏仅暴露视图分段与设置按钮；切换目标翻译语言、UI 界面语言或护眼主题均需打开抽屉、滚动表单并保存（4-5 次交互）。"
+        },
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "493-497, 724-733",
+          "symptom": "目标语言与主题深埋设置抽屉中段/底段，高频切换摩擦极高。"
+        }
+      ],
+      "solution": "在顶栏/副栏增设高频直达快切控件：目标语言下拉 (#quickTargetLangSelect，12 语种预设，选中即调 POST /api/settings 并刷新译文)、UI 界面语言下拉 (#quickUiLangSelect，auto + 5 语种即时切换界面文案) 与主题循环快切按钮 (#quickThemeBtn，一键在 auto/dark/light/sepia 间切换并保存)。",
+      "mappedFiles": [
+        "sidecars/canvas/index.html",
+        "sidecars/canvas/styles.css",
+        "sidecars/canvas/app.js",
+        "sidecars/canvas/main.mjs"
+      ],
+      "settingsKeys": ["targetLanguage", "uiLanguage", "paths.sidebar.theme"],
+      "verificationCriteria": [
+        "不打开设置抽屉即可通过 1 次操作切换并持久化 targetLanguage、uiLanguage 与 theme。",
+        "刷新页面后三个快切控件与后端持久化配置保持一致。"
+      ]
+    },
+    {
+      "id": "O-OPS-02",
+      "categoryId": "CAT-II",
+      "titleZh": "单卡片精细动作栏",
+      "titleEn": "Per-Card Precision Action Toolbar",
+      "priority": "P1",
+      "alignedNeeds": ["N-01", "N-03", "N-08"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "341-351, 910-920",
+          "symptom": "复制按钮永远只复制 primary.text || original，忽略当前卡片双语/原文视图且按钮自身无 ✓ 瞬时成功态；缺少单步折叠/展开与重点推理星标收藏能力。"
+        }
+      ],
+      "solution": "升级单卡片动作栏：按当前视图模式复制译文/双语/原文并展示按钮 ✓ 瞬时成功态；支持单步折叠/展开；新增 Star/Pin 重点推理星标书签（按 conversationId 持久化于 localStorage）；保留单步视图切换与忽略缓存强制重译。",
+      "mappedFiles": [
+        "sidecars/canvas/app.js",
+        "sidecars/canvas/styles.css"
+      ],
+      "settingsKeys": ["paths.sidebar.autoCollapseChars"],
+      "verificationCriteria": [
+        "复制按钮在 translated / bilingual / original 视图下分别输出对应文本并呈现瞬时成功态。",
+        "Star/Pin 按钮可切换收藏状态并与 Starred 筛选联动，单步折叠/展开与重译均正常工作。"
+      ]
+    },
+    {
+      "id": "O-OPS-03",
+      "categoryId": "CAT-II",
+      "titleZh": "智能防抢滚锁与悬浮回底胶囊",
+      "titleEn": "Smart Scroll-Lock & Floating Jump-to-Latest Pill",
+      "priority": "P0",
+      "alignedNeeds": ["N-01", "N-03"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "296-297, 394-396",
+          "symptom": "renderSteps() 使用 (wasNearBottom || hasNewSteps) 触发 scrollTop = scrollHeight，只要有新思考步抵达，即便用户正在上方阅读历史推理也会被强行拽回底部，严重破坏人类视角主权。"
+        }
+      ],
+      "solution": "实现 Smart Scroll-Lock：监测 feedContainer 滚动位置（scrollTop + clientHeight < scrollHeight - 60 时进入防抢滚锁定），新思考步抵达时不强拽视口，而是累计未读计数并浮现底部胶囊 #jumpLatestPill（如「↓ N 条新思考 · 回到最新」）；点击胶囊或用户手动滚回底部时平滑回底并解除锁定。",
+      "mappedFiles": [
+        "sidecars/canvas/index.html",
+        "sidecars/canvas/styles.css",
+        "sidecars/canvas/app.js"
+      ],
+      "settingsKeys": ["paths.sidebar.autoScroll"],
+      "verificationCriteria": [
+        "用户上滚离开底部超过 60px 后，新增步骤不会改写 feedContainer.scrollTop，且 #jumpLatestPill 可见并显示正确增量计数。",
+        "点击 #jumpLatestPill 平滑滚至最新步骤并隐藏胶囊。"
+      ]
+    },
+    {
+      "id": "O-OPS-04",
+      "categoryId": "CAT-II",
+      "titleZh": "多维状态筛选胶囊、搜索关键词高亮与全键盘流",
+      "titleEn": "Multi-Dimensional Filter Pills, Search Highlight & Keyboard Flow",
+      "priority": "P1",
+      "alignedNeeds": ["N-02", "N-03", "N-08"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "263-273, 834-890",
+          "symptom": "缺少 All / Starred / Untranslated / Failed 多维状态筛选与一键全部折叠/展开；无搜索词高亮；未绑定任何键盘快捷键（/、1/2/3、j/k、Esc）。"
+        }
+      ],
+      "solution": "增设状态筛选胶囊栏（All / Starred / Untranslated / Failed）与一键 Fold All / Expand All 按钮；搜索关键词在渲染中以 <mark class=\"search-hit\"> 高亮；在焦点不在输入框/文本域/下拉框时启用全键盘流：/ 聚焦搜索、1/2/3 切换译文/双语/原文、j/k 上下卡片导航并带焦点高亮环、Esc 关闭抽屉或清空筛选，并附轻量 ? 快捷键提示。",
+      "mappedFiles": [
+        "sidecars/canvas/index.html",
+        "sidecars/canvas/styles.css",
+        "sidecars/canvas/app.js"
+      ],
+      "settingsKeys": [],
+      "verificationCriteria": [
+        "四个状态筛选胶囊与全部折叠/展开按钮行为准确；输入关键词时渲染结果包含 <mark class=\"search-hit\">。",
+        "焦点在表单外时 /、1/2/3、j/k、Esc 按预期响应；焦点在表单内时不劫持输入。"
+      ]
+    },
+    {
+      "id": "O-PREF-01",
+      "categoryId": "CAT-III",
+      "titleZh": "双轨多语言主权体系（UI 界面多语言 + 12 语种翻译矩阵与多脚本检测）",
+      "titleEn": "Dual-Track Multi-Language Sovereignty (UI i18n + 12-Language Matrix & Multi-Script Detection)",
+      "priority": "P0",
+      "alignedNeeds": ["N-01", "N-04", "N-08"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/index.html",
+          "lines": "2, 6, 15, 17, 23-32, 41-43, 53-58, 68-82",
+          "symptom": "全部界面静态文本硬编码简体中文，无 data-i18n 字典与 uiLanguage 设置。"
+        },
+        {
+          "file": "hooks/hook.mjs",
+          "lines": "69, 83, 99, 103, 109",
+          "symptom": "主聊天流内联卡片标题、回合汇总标题与“原文：”标签硬编码简体中文。"
+        },
+        {
+          "file": "lib/exporter.mjs",
+          "lines": "24-28, 39, 44, 48, 54",
+          "symptom": "Markdown 归档文件头、时间格式与“译文/原文”章节标题硬编码简体中文。"
+        },
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "724-733",
+          "symptom": "目标语言仅提供 5 个选项，无源语言选择与自定义 BCP-47 输入入口。"
+        },
+        {
+          "file": "lib/chunker.mjs",
+          "lines": "52-82",
+          "symptom": "isAlreadyInTargetLanguage() 未区分简繁中文（zh-Hans vs zh-Hant），未覆盖俄语/阿拉伯语脚本，且英文判断过宽会误跳过法/德/西/葡/越等拉丁字母语种。"
+        },
+        {
+          "file": "lib/translator.mjs",
+          "lines": "14-33",
+          "symptom": "normalizeAnonLang 与 humanLangName 仅覆盖 5 语种，缺少统一的跨引擎语种代码规范化与 12 语种描述名映射。"
+        }
+      ],
+      "solution": "建立双轨多语言架构：(1) UI 界面多语言轨：新建 lib/i18n.mjs 与 sidecars/canvas/i18n-ui.js（window.COT_I18N），支持 uiLanguage = auto | zh-CN | zh-TW | en | ja | ko，全量本地化侧边栏 UI、Toast、设置抽屉、Hook 内联卡片及 Markdown 导出归档；(2) 翻译目标/源语言轨：提供 12 语种预设矩阵（zh-Hans/zh-Hant/en/ja/ko/fr/de/es/ru/pt/vi/ar）+ 自定义 BCP-47 输入 + sourceLanguage 预设；升级 normalizeProviderLangCode 适配 Bing/Google 代码差异；升级多脚本 isAlreadyInTargetLanguage（先剥离代码块/行内代码/URL/路径，精确区分简繁汉字，支持假名/韩文/西里尔/阿拉伯脚本比例，保守校验英文与欧陆/越南语避免英文思考被误跳过）。",
+      "mappedFiles": [
+        "lib/i18n.mjs",
+        "lib/settings.mjs",
+        "lib/chunker.mjs",
+        "lib/translator.mjs",
+        "lib/exporter.mjs",
+        "hooks/hook.mjs",
+        "sidecars/canvas/main.mjs",
+        "sidecars/canvas/i18n-ui.js",
+        "sidecars/canvas/index.html",
+        "sidecars/canvas/app.js"
+      ],
+      "settingsKeys": ["uiLanguage", "targetLanguage", "sourceLanguage", "skipIfTargetLang"],
+      "verificationCriteria": [
+        "isAlreadyInTargetLanguage 通过 zh-Hans/zh-Hant 互异、en/ja/ko/ru/ar 命中，以及英文思考在 fr/de/es/pt/vi 目标下绝不误跳过（返回 false）的全部断言。",
+        "normalizeProviderLangCode 对 Bing (zh-Hans/zh-Hant) 与 Google (zh-CN/zh-TW) 返回正确代码且透传自定义 BCP-47 标签。",
+        "Hook 与 Exporter 在 en / ja / zh-CN 界面语言下生成对应本地化标题。",
+        "GET /api/state 与 GET /api/settings 返回完整 catalog，前端 5 套 UI 语言无遗漏 key。"
+      ]
+    },
+    {
+      "id": "O-PREF-02",
+      "categoryId": "CAT-III",
+      "titleZh": "双语对照版式与认知负荷调节",
+      "titleEn": "Bilingual Parallel Layout & Cognitive Load Control",
+      "priority": "P1",
+      "alignedNeeds": ["N-01", "N-03"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "139-152",
+          "symptom": "双语模式仅支持逐段上下堆叠，宽屏下无法左右并行对照阅读。"
+        },
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "376-390",
+          "symptom": "超长思考步骤无自动折叠阈值，单步即可占满整个侧栏视口。"
+        }
+      ],
+      "solution": "在 paths.sidebar 新增 bilingualLayout（'stacked' | 'side_by_side'，宽屏 1fr 1fr 并排、窄屏 <520px 自动回退堆叠）与 autoCollapseChars（0=禁用，否则 200..8000 字符阈值，超长步骤默认折叠并显示“展开完整思考 (N 字)”按钮）。",
+      "mappedFiles": [
+        "lib/settings.mjs",
+        "sidecars/canvas/styles.css",
+        "sidecars/canvas/app.js"
+      ],
+      "settingsKeys": ["paths.sidebar.bilingualLayout", "paths.sidebar.autoCollapseChars"],
+      "verificationCriteria": [
+        "normalizeSettings 对 autoCollapseChars < 200 归一为 0，200..8000 保留，> 8000 钳位为 8000。",
+        "side_by_side 在 1280px 视口呈现左右两栏对齐并在窄屏平滑堆叠。"
+      ]
+    },
+    {
+      "id": "O-PREF-03",
+      "categoryId": "CAT-III",
+      "titleZh": "翻译风格与专业术语保护",
+      "titleEn": "Translation Style & Technical Glossary Protection",
+      "priority": "P1",
+      "alignedNeeds": ["N-01", "N-04"],
+      "currentBottlenecks": [
+        {
+          "file": "lib/translator.mjs",
+          "lines": "92-106, 202-205",
+          "symptom": "LLM 翻译仅有单一固定 literal 提示词，用户无法轻量切换流畅/精简风格或声明保留术语表；缓存配方也未感知风格与术语变更。"
+        }
+      ],
+      "solution": "新增顶层设置 translationStyle（'literal' 严谨直译 | 'fluent' 自然流畅 | 'concise' 提炼精简）与 glossaryTerms（去空白最长 1000 字符）；在 LLM 系统提示词动态注入风格指令与专业术语保留清单；在 recipeForProvider() 中对非默认风格或非空术语表并入哈希，既保证风格切换产出新译文又兼容默认缓存。",
+      "mappedFiles": [
+        "lib/settings.mjs",
+        "lib/translator.mjs",
+        "sidecars/canvas/app.js"
+      ],
+      "settingsKeys": ["translationStyle", "glossaryTerms"],
+      "verificationCriteria": [
+        "translationStyle === 'literal' 且 glossaryTerms === '' 时缓存签名与历史兼容；变更风格或填入术语后生成独立缓存键。",
+        "settings.mjs 对 glossaryTerms 裁切并限制最大 1000 字符。"
+      ]
+    },
+    {
+      "id": "O-PREF-04",
+      "categoryId": "CAT-III",
+      "titleZh": "消极自由默认契约与无损恢复默认",
+      "titleEn": "Negative Liberty Default Contract & Non-Destructive Settings Reset",
+      "priority": "P0",
+      "alignedNeeds": ["N-01", "N-06", "N-07"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/main.mjs",
+          "lines": "381-390",
+          "symptom": "handleResetSettings() 仅依赖 normalizeSettings 忽略空字符串的隐式副作用保留 API Key，未接受 clearApiKeys 显式参数也缺乏独立回归断言。"
+        }
+      ],
+      "solution": "固化消极自由默认契约：默认仅启用非侵入侧边栏画布（Path 1），主聊天流内联（Path 2/3）与本地归档（Path 4）默认关闭；明确规范 POST /api/settings/reset 在重置所有偏好至 createDefaultSettings() 时默认无损保留已存储的 API Key，仅当请求体传入 { clearApiKeys: true } 时才清除密钥，同时递增 settingsRev 并返回脱敏配置。",
+      "mappedFiles": [
+        "lib/settings.mjs",
+        "sidecars/canvas/main.mjs",
+        "sidecars/canvas/app.js"
+      ],
+      "settingsKeys": [
+        "paths.sidebar.enabled",
+        "paths.inlinePostInvocation.enabled",
+        "paths.inlineTurnEnd.enabled",
+        "paths.markdownExport.enabled"
+      ],
+      "verificationCriteria": [
+        "POST /api/settings/reset 重置偏好字段为默认值但保留已存储 API Key（hasStoredKey 仍为 true）。",
+        "POST /api/settings/reset 携带 { clearApiKeys: true } 时同步清空已存储 API Key。"
+      ]
+    },
+    {
+      "id": "O-OBS-01",
+      "categoryId": "CAT-IV",
+      "titleZh": "会话级思考遥测状态带",
+      "titleEn": "Session-Level Reasoning Telemetry Strip",
+      "priority": "P1",
+      "alignedNeeds": ["N-02"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "183-199",
+          "symptom": "engineStrip 仅显示总步数与缓存条目数，缺失已译/跳过/失败/排队状态分解，无法快速判断整段会话翻译健康度。"
+        }
+      ],
+      "solution": "升级会话级遥测状态带，实时聚合展示总步数、已译、跳过、失败及队列活跃数，叠加引擎就绪回退链路与共享磁盘缓存规模，并全量接入多语言与 tabular-nums。",
+      "mappedFiles": [
+        "sidecars/canvas/index.html",
+        "sidecars/canvas/styles.css",
+        "sidecars/canvas/app.js"
+      ],
+      "settingsKeys": ["provider.mode", "provider.primary", "provider.fallbackOrder"],
+      "verificationCriteria": [
+        "遥测数字与当前会话 steps 中各状态（ready / skipped / error / pending / translating）数量严格一致。"
+      ]
+    },
+    {
+      "id": "O-OBS-02",
+      "categoryId": "CAT-IV",
+      "titleZh": "卡片级溯源标签",
+      "titleEn": "Card-Level Provenance, Skip Reason & Error Recovery Badges",
+      "priority": "P1",
+      "alignedNeeds": ["N-02", "N-06"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "235-258",
+          "symptom": "状态徽章硬编码中文，跳过原因缺乏清晰说明，LLM 译源未在徽章体现具体模型名，错误态恢复入口不够醒目。"
+        }
+      ],
+      "solution": "为每张步骤卡片提供本地化溯源徽章：已译态展示翻译源及 LLM 模型标签；跳过态透明展示跳过原因（如“已是目标语言”）并提供一键强制翻译；错误态展示清晰错误摘要卡片与显眼重试按钮。",
+      "mappedFiles": [
+        "sidecars/canvas/app.js",
+        "sidecars/canvas/i18n-ui.js",
+        "sidecars/canvas/styles.css"
+      ],
+      "settingsKeys": ["paths.sidebar.showMeta"],
+      "verificationCriteria": [
+        "ready / skipped / error 三态在 5 套 UI 语言下均显示完整本地化溯源标签且重试按钮可用。"
+      ]
+    },
+    {
+      "id": "O-A11Y-01",
+      "categoryId": "CAT-V",
+      "titleZh": "双向文字流自适应",
+      "titleEn": "Bidirectional Script Adaptation (RTL Prose + LTR Code)",
+      "priority": "P0",
+      "alignedNeeds": ["N-04", "N-08"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/app.js",
+          "lines": "116-152, 352-390",
+          "symptom": "推理文本与双语容器均未设置 dir=\"auto\"，代码块也未隔离 dir=\"ltr\"，阿拉伯语 (ar) 译文混排代码与标点时出现倒序错乱。"
+        },
+        {
+          "file": "sidecars/canvas/styles.css",
+          "lines": "469-475",
+          "symptom": "使用物理方向 padding-left / border-left 而非逻辑属性 padding-inline-start / border-inline-start。"
+        }
+      ],
+      "solution": "在所有思考正文容器（.step-text、.bilingual-row、.compare-col 等）应用 dir=\"auto\"，在代码块与行内代码强制 dir=\"ltr\" 与 unicode-bidi: isolate，CSS 侧边框与缩进改用逻辑属性，同时在 Hook 与 Markdown 导出中保持 RTL 友好排版。",
+      "mappedFiles": [
+        "sidecars/canvas/app.js",
+        "sidecars/canvas/styles.css",
+        "hooks/hook.mjs",
+        "lib/exporter.mjs"
+      ],
+      "settingsKeys": ["targetLanguage"],
+      "verificationCriteria": [
+        "阿拉伯语译文节点带 dir=\"auto\"、代码块带 dir=\"ltr\"，浏览器实拍截图确认 RTL 正文与 LTR 代码块混排自然无标点反转。"
+      ]
+    },
+    {
+      "id": "O-A11Y-02",
+      "categoryId": "CAT-V",
+      "titleZh": "键盘焦点可见性与语义化 ARIA",
+      "titleEn": "Keyboard Focus Visibility & Semantic ARIA Landmarks",
+      "priority": "P1",
+      "alignedNeeds": ["N-01", "N-08"],
+      "currentBottlenecks": [
+        {
+          "file": "sidecars/canvas/styles.css",
+          "lines": "1-817",
+          "symptom": "全局缺失 :focus-visible 焦点轮廓样式，键盘操作无法定位当前焦点控件。"
+        },
+        {
+          "file": "sidecars/canvas/index.html",
+          "lines": "22, 65, 88",
+          "symptom": "Toast 缺少 aria-live=\"polite\"；设置抽屉与控件 aria-label 硬编码中文；切换类按钮缺少 aria-pressed / aria-expanded 语义。"
+        }
+      ],
+      "solution": "为所有交互元素定义主题自适应 :focus-visible 焦点环；为 Toast 与状态区域添加 aria-live=\"polite\"；设置抽屉保持 role=\"dialog\" aria-modal=\"true\" 与多语言 aria-label 及 Esc 关闭；视图切换、筛选胶囊、收藏与折叠按钮补充 aria-pressed / aria-expanded。",
+      "mappedFiles": [
+        "sidecars/canvas/index.html",
+        "sidecars/canvas/styles.css",
+        "sidecars/canvas/app.js",
+        "sidecars/canvas/i18n-ui.js"
+      ],
+      "settingsKeys": [],
+      "verificationCriteria": [
+        "styles.css 定义清晰可见的 :focus-visible 样式。",
+        "DOM 具备 role=\"dialog\"、aria-modal=\"true\"、aria-live=\"polite\" 及动态同步的 aria-pressed / aria-expanded。"
+      ]
+    }
+  ],
+  "settingsContract": {
+    "version": 1,
+    "backwardCompatible": true,
+    "newTopLevelKeys": {
+      "uiLanguage": {
+        "type": "enum",
+        "values": ["auto", "zh-CN", "zh-TW", "en", "ja", "ko"],
+        "default": "auto"
+      },
+      "translationStyle": {
+        "type": "enum",
+        "values": ["literal", "fluent", "concise"],
+        "default": "literal"
+      },
+      "glossaryTerms": {
+        "type": "string",
+        "maxLength": 1000,
+        "default": ""
+      }
+    },
+    "newSidebarKeys": {
+      "paths.sidebar.theme": {
+        "type": "enum",
+        "values": ["auto", "dark", "light", "sepia"],
+        "default": "auto"
+      },
+      "paths.sidebar.bilingualLayout": {
+        "type": "enum",
+        "values": ["stacked", "side_by_side"],
+        "default": "stacked"
+      },
+      "paths.sidebar.fontScale": {
+        "type": "enum",
+        "values": ["compact", "comfortable", "relaxed"],
+        "default": "comfortable"
+      },
+      "paths.sidebar.autoCollapseChars": {
+        "type": "integer",
+        "range": "0 (disabled) or 200..8000",
+        "default": 0
+      }
+    }
+  },
+  "i18nContract": {
+    "uiLanguages": ["auto", "zh-CN", "zh-TW", "en", "ja", "ko"],
+    "targetLanguagePresets": [
+      { "code": "zh-Hans", "nativeLabel": "简体中文", "bingCode": "zh-Hans", "googleCode": "zh-CN", "rtl": false },
+      { "code": "zh-Hant", "nativeLabel": "繁體中文", "bingCode": "zh-Hant", "googleCode": "zh-TW", "rtl": false },
+      { "code": "en", "nativeLabel": "English", "bingCode": "en", "googleCode": "en", "rtl": false },
+      { "code": "ja", "nativeLabel": "日本語", "bingCode": "ja", "googleCode": "ja", "rtl": false },
+      { "code": "ko", "nativeLabel": "한국어", "bingCode": "ko", "googleCode": "ko", "rtl": false },
+      { "code": "fr", "nativeLabel": "Français", "bingCode": "fr", "googleCode": "fr", "rtl": false },
+      { "code": "de", "nativeLabel": "Deutsch", "bingCode": "de", "googleCode": "de", "rtl": false },
+      { "code": "es", "nativeLabel": "Español", "bingCode": "es", "googleCode": "es", "rtl": false },
+      { "code": "ru", "nativeLabel": "Русский", "bingCode": "ru", "googleCode": "ru", "rtl": false },
+      { "code": "pt", "nativeLabel": "Português", "bingCode": "pt", "googleCode": "pt", "rtl": false },
+      { "code": "vi", "nativeLabel": "Tiếng Việt", "bingCode": "vi", "googleCode": "vi", "rtl": false },
+      { "code": "ar", "nativeLabel": "العربية", "bingCode": "ar", "googleCode": "ar", "rtl": true }
+    ],
+    "customBcp47Supported": true,
+    "sourceLanguageAutoOption": "auto"
+  },
+  "apiContract": {
+    "staticAssets": ["/styles.css", "/i18n-ui.js", "/app.js"],
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/state",
+        "changes": "非破坏性附加 catalog（uiLanguages, targetLanguages, sourceLanguages, themes, bilingualLayouts, fontScales, translationStyles）。"
+      },
+      {
+        "method": "GET",
+        "path": "/api/settings",
+        "changes": "返回含新增字段的脱敏 settings 及 catalog。"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings",
+        "changes": "支持增量保存新增语言/外观/风格/术语偏好并递增 settingsRev。"
+      },
+      {
+        "method": "POST",
+        "path": "/api/settings/reset",
+        "changes": "恢复偏好为 createDefaultSettings()，默认保留已存储的 API Key，仅当 { clearApiKeys: true } 时清除密钥。"
+      }
+    ]
+  }
+}

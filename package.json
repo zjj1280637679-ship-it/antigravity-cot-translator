@@ -1,0 +1,37 @@
+{
+  "name": "antigravity-cot-translator",
+  "version": "1.0.0",
+  "description": "Real-time 12-language Chain-of-Thought (CoT) translator plugin for Google Antigravity with an Editorial Atelier Aux-Pane canvas, 4 stackable output paths, and multi-engine fallback.",
+  "type": "module",
+  "license": "MIT",
+  "author": "zjj1280637679-ship-it",
+  "engines": {
+    "node": ">=20.3.0"
+  },
+  "scripts": {
+    "test": "node tests/verify.mjs",
+    "test:offline": "node tests/verify.mjs --offline",
+    "lint:syntax": "node -e \"import('node:fs').then(async ({readdirSync,statSync})=>{const {execFileSync}=await import('node:child_process');const {join}=await import('node:path');const walk=d=>readdirSync(d).flatMap(f=>{const p=join(d,f);return statSync(p).isDirectory()?walk(p):(/\\.(m?js)$/.test(p)?[p]:[]);});const files=['lib','hooks','sidecars/canvas','tests'].flatMap(walk);for(const f of files){execFileSync(process.execPath,['--check',f],{stdio:'inherit'});}console.log('Syntax OK ('+files.length+' files)');});\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zjj1280637679-ship-it/antigravity-cot-translator.git"
+  },
+  "homepage": "https://github.com/zjj1280637679-ship-it/antigravity-cot-translator#readme",
+  "bugs": {
+    "url": "https://github.com/zjj1280637679-ship-it/antigravity-cot-translator/issues"
+  },
+  "keywords": [
+    "antigravity",
+    "antigravity-plugin",
+    "google-antigravity",
+    "cot",
+    "chain-of-thought",
+    "translation",
+    "bilingual",
+    "sidecar",
+    "i18n",
+    "editorial-atelier",
+    "ai-coding"
+  ]
+}
