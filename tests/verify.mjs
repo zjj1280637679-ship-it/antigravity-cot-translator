@@ -598,7 +598,8 @@ try {
     assert.equal(htmlRes.status, 200);
     const htmlText = await htmlRes.text();
     assert.ok(htmlText.indexOf('/i18n-ui.js') > 0 && htmlText.indexOf('/i18n-ui.js') < htmlText.indexOf('/app.js'), 'i18n-ui.js must load before app.js');
-    assert.ok(htmlText.includes('/styles.css?v=7') && htmlText.includes('/i18n-ui.js?v=7') && htmlText.includes('/app.js?v=7'), 'v2.3.3 ?v=7 cache-bust query strings must be present');
+    assert.ok(htmlText.includes('/styles.css?v=8') && htmlText.includes('/i18n-ui.js?v=8') && htmlText.includes('/app.js?v=8'), 'v1.1.0 ?v=8 cache-bust query strings must be present');
+    assert.ok(htmlText.includes('id="clearHistoryBtn"'), 'Clear history toolbar button must be present');
     assert.ok(htmlText.includes('id="quickTargetLangSelect"'));
     assert.ok(htmlText.includes('id="quickUiLangSelect"'));
     assert.ok(htmlText.includes('id="quickThemeBtn"'));
@@ -772,6 +773,101 @@ try {
     // Also test malicious search query
     const renderedEvilQuery = renderer.renderMarkdown('Normal text </mark><img src=x onerror=alert(1)>', '</mark><img');
     assert.ok(!/<img\b/i.test(renderedEvilQuery), 'Malicious search query must never inject raw HTML tags');
+    console.log('   OK');
+
+    // 7b. Unlimited step retention (>200 steps) & non-destructive history clear / restore APIs
+    console.log('7b. Testing unlimited step retention (>200) and history clear/restore APIs...');
+    const longConvId = '22222222-3333-4444-8555-666666666666';
+    const longTranscriptPath = path.join(tmpDir, 'long_transcript.jsonl');
+    const longLines = [JSON.stringify({ type: 'USER_INPUT', step_index: 1, content: 'Long session test' })];
+    for (let i = 1; i <= 260; i++) {
+      longLines.push(JSON.stringify({
+        type: 'PLANNER_RESPONSE',
+        step_index: i + 1,
+        created_at: new Date().toISOString(),
+        model: 'test-model',
+        thinking: `Thinking step #${i} verifying unlimited canvas retention.`,
+      }));
+    }
+    fs.writeFileSync(longTranscriptPath, longLines.join('\n') + '\n', 'utf8');
+
+    // Unlimited readThinkingSteps returns all 260 (> old 200 cap)
+    const unlimitedParsed = readThinkingSteps(longTranscriptPath);
+    assert.equal(unlimitedParsed.steps.length, 260, 'Default readThinkingSteps must retain all 260 steps without 200 cap');
+    assert.equal(unlimitedParsed.totalStepsInTranscript, 260);
+    // Explicit maxSteps still works when user sets a custom cap
+    const cappedParsed = readThinkingSteps(longTranscriptPath, { maxSteps: 100 });
+    assert.equal(cappedParsed.steps.length, 100);
+    assert.equal(cappedParsed.trimmedByLimitCount, 160);
+
+    // Register longConvId into sidecar active_state.json and verify /api/state + /api/history/clear + /api/history/restore
+    const activeStatePath = path.join(sidecarDataDir, 'active_state.json');
+    fs.writeFileSync(activeStatePath, JSON.stringify({
+      [longConvId]: { conversationId: longConvId, transcriptPath: longTranscriptPath, status: 'idle', updatedAt: Date.now() },
+    }), 'utf8');
+
+    // Reset settings so maxRetainedSteps=0 (unlimited) and autoTranslate=false for fast check
+    await fetch(`${server.baseUrl}/api/settings`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paths: { sidebar: { autoTranslate: false, maxRetainedSteps: 0 } } }),
+    });
+
+    const stAll = await (await fetch(`${server.baseUrl}/api/state?conversationId=${longConvId}&pinned=1`)).json();
+    assert.equal(stAll.steps.length, 260, 'Canvas /api/state must return all 260 steps by default');
+    assert.equal(stAll.historyInfo.totalStepsInTranscript, 260);
+    assert.equal(stAll.historyInfo.hiddenByClearCount, 0);
+
+    // Clear current canvas history (non-destructive watermark)
+    const clrCur = await (await fetch(`${server.baseUrl}/api/history/clear`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scope: 'current', conversationId: longConvId, pinned: true }),
+    })).json();
+    assert.equal(clrCur.ok, true);
+    assert.equal(clrCur.hiddenCount, 260);
+
+    const stAfterClear = await (await fetch(`${server.baseUrl}/api/state?conversationId=${longConvId}&pinned=1`)).json();
+    assert.equal(stAfterClear.steps.length, 0, 'Canvas must show 0 steps right after clear');
+    assert.equal(stAfterClear.historyInfo.hiddenByClearCount, 260);
+
+    // Appending a new thinking step shows ONLY the new step after watermark
+    fs.appendFileSync(longTranscriptPath, JSON.stringify({
+      type: 'PLANNER_RESPONSE',
+      step_index: 262,
+      created_at: new Date().toISOString(),
+      model: 'test-model',
+      thinking: 'Fresh thinking step after canvas clear.',
+    }) + '\n', 'utf8');
+    const stNewOnly = await (await fetch(`${server.baseUrl}/api/state?conversationId=${longConvId}&pinned=1`)).json();
+    assert.equal(stNewOnly.steps.length, 1);
+    assert.equal(stNewOnly.steps[0].stepIdx, 262);
+    assert.equal(stNewOnly.historyInfo.hiddenByClearCount, 260);
+
+    // Restore hidden history brings back all 261 steps (original transcript untouched!)
+    const restRes = await (await fetch(`${server.baseUrl}/api/history/restore`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ conversationId: longConvId, pinned: true }),
+    })).json();
+    assert.equal(restRes.ok, true);
+    assert.equal(restRes.restored, true);
+
+    const stRestored = await (await fetch(`${server.baseUrl}/api/state?conversationId=${longConvId}&pinned=1`)).json();
+    assert.equal(stRestored.steps.length, 261);
+    assert.equal(stRestored.historyInfo.hiddenByClearCount, 0);
+
+    // Clear ALL history + exports + cache
+    fs.mkdirSync(path.join(sidecarDataDir, 'exports'), { recursive: true });
+    fs.writeFileSync(path.join(sidecarDataDir, 'exports', 'sample.md'), '# test\n', 'utf8');
+    const clrAll = await (await fetch(`${server.baseUrl}/api/history/clear`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scope: 'all', conversationId: longConvId, pinned: true, clearCache: true, clearExports: true }),
+    })).json();
+    assert.equal(clrAll.ok, true);
+    assert.equal(clrAll.removedExports, 1);
+    assert.equal(clrAll.exportArchiveCount, 0);
     console.log('   OK');
   } finally {
     server.stop();

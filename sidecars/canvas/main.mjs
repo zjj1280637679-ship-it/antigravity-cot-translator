@@ -23,10 +23,15 @@ import {
   TRANSLATION_STYLES,
 } from '../../lib/settings.mjs';
 import {
+  clearConversationWatermark,
+  clearTrackedHistory,
+  countExportedArchives,
+  getConversationWatermark,
   listRecentConversations,
   readActiveState,
   readThinkingSteps,
   resolveTranscriptForConv,
+  setConversationWatermark,
 } from '../../lib/transcript.mjs';
 import {
   getProviderReadiness,
@@ -84,7 +89,9 @@ function makeJobKey(convId, stepIdx, slot, rev, forcedProvider = '') {
 function maybeSyncMarkdownExport(convId, transcriptPath, settings) {
   if (!settings?.paths?.markdownExport?.enabled || !convId || !transcriptPath) return;
   try {
-    const parsed = readThinkingSteps(transcriptPath);
+    const wm = getConversationWatermark(DATA_DIR, convId);
+  const maxSteps = Number(settings?.paths?.sidebar?.maxRetainedSteps) || 0;
+  const parsed = readThinkingSteps(transcriptPath, { maxSteps, afterStepIdx: wm ? wm.afterStepIdx : -1 });
     const records = parsed.steps.map((s) => {
       const hit = lookupCachedReasoning(DATA_DIR, s.thinking, settings);
       return {
@@ -293,7 +300,19 @@ function resolveTargetConversation(data, settings, app) {
 function handleGetState(data, app) {
   const settings = loadSettings(DATA_DIR);
   const { convId, transcriptPath, recent, agentStatus } = resolveTargetConversation(data, settings, app);
-  const parsed = transcriptPath ? readThinkingSteps(transcriptPath) : { steps: [], latestUserInput: '', latestTurnIndex: 0 };
+  const wm = convId ? getConversationWatermark(DATA_DIR, convId) : null;
+  const maxSteps = Number(settings?.paths?.sidebar?.maxRetainedSteps) || 0;
+  const parsed = transcriptPath
+    ? readThinkingSteps(transcriptPath, { maxSteps, afterStepIdx: wm ? wm.afterStepIdx : -1 })
+    : {
+        steps: [],
+        totalStepsInTranscript: 0,
+        latestStepIdx: -1,
+        hiddenByClearCount: 0,
+        trimmedByLimitCount: 0,
+        latestUserInput: '',
+        latestTurnIndex: 0,
+      };
 
   const sidebarOn = settings.paths.sidebar.enabled;
   const autoTranslate = sidebarOn && settings.paths.sidebar.autoTranslate;
@@ -361,6 +380,14 @@ function handleGetState(data, app) {
     providerReadiness: getProviderReadiness(settings),
     providerMeta: PROVIDER_META,
     cacheStats: getCacheStats(DATA_DIR),
+    historyInfo: {
+      totalStepsInTranscript: parsed.totalStepsInTranscript || 0,
+      hiddenByClearCount: parsed.hiddenByClearCount || 0,
+      trimmedByLimitCount: parsed.trimmedByLimitCount || 0,
+      maxRetainedSteps: maxSteps,
+      clearedAt: wm?.clearedAt || 0,
+      exportArchiveCount: countExportedArchives(DATA_DIR),
+    },
     exportPath: convId ? resolveExportPath(DATA_DIR, convId, settings) : '',
     queueStats: {
       active: activeWorkers,
@@ -379,6 +406,7 @@ function handleGetSettings() {
     providerReadiness: getProviderReadiness(settings),
     providerMeta: PROVIDER_META,
     cacheStats: getCacheStats(DATA_DIR),
+    exportArchiveCount: countExportedArchives(DATA_DIR),
     defaultPrompt: DEFAULT_LLM_SYSTEM_PROMPT,
     dataDir: DATA_DIR,
   });
@@ -425,7 +453,9 @@ function handleManualTranslate(data, app) {
   if (!convId || !transcriptPath) {
     return jsonRes({ ok: false, error: '当前没有可读取的会话日志' }, 404);
   }
-  const parsed = readThinkingSteps(transcriptPath);
+  const wm = getConversationWatermark(DATA_DIR, convId);
+  const maxSteps = Number(settings?.paths?.sidebar?.maxRetainedSteps) || 0;
+  const parsed = readThinkingSteps(transcriptPath, { maxSteps, afterStepIdx: wm ? wm.afterStepIdx : -1 });
   const bypassCache = Boolean(data?.bypassCache);
   const force = data?.force !== false;
   const forcedProvider = PROVIDER_IDS.includes(data?.provider) ? data.provider : null;
@@ -551,13 +581,90 @@ function handleClearCache() {
   return jsonRes({ ok: true, removed, cacheStats: getCacheStats(DATA_DIR) });
 }
 
+function purgeQueuedForConv(convId) {
+  for (let i = pendingQueue.length - 1; i >= 0; i--) {
+    if (!convId || pendingQueue[i]?.convId === convId) {
+      queuedKeys.delete(pendingQueue[i].key);
+      pendingQueue.splice(i, 1);
+    }
+  }
+  for (const k of [...failedJobs.keys()]) {
+    if (!convId || k.startsWith(`${convId}:`)) {
+      failedJobs.delete(k);
+    }
+  }
+}
+
+function handleClearHistory(data, app) {
+  const settings = loadSettings(DATA_DIR);
+  const scope = data?.scope === 'all' ? 'all' : 'current';
+  const { convId, transcriptPath } = resolveTargetConversation(data, settings, app);
+
+  let hiddenCount = 0;
+  let clearedCache = 0;
+  let trackedStats = { clearedActiveConvs: 0, removedExports: 0, clearedWatermarks: 0 };
+
+  if (scope === 'all') {
+    const clearCacheFlag = data?.clearCache !== false;
+    const clearExportsFlag = data?.clearExports !== false;
+    trackedStats = clearTrackedHistory(DATA_DIR, {
+      clearActiveState: true,
+      clearExports: clearExportsFlag,
+      clearWatermarks: false,
+    });
+    if (clearCacheFlag) {
+      clearedCache = clearTranslationCache(DATA_DIR);
+    }
+    purgeQueuedForConv('');
+    settingsRev += 1;
+  }
+
+  if (convId && transcriptPath) {
+    const full = readThinkingSteps(transcriptPath, { maxSteps: 0, afterStepIdx: -1 });
+    if (full.latestStepIdx >= 0) {
+      setConversationWatermark(DATA_DIR, convId, full.latestStepIdx);
+      hiddenCount = full.totalStepsInTranscript;
+    }
+    if (scope === 'current') {
+      purgeQueuedForConv(convId);
+      if (data?.clearCache === true) {
+        clearedCache = clearTranslationCache(DATA_DIR);
+        settingsRev += 1;
+      }
+    }
+  }
+
+  return jsonRes({
+    ok: true,
+    scope,
+    conversationId: convId || null,
+    hiddenCount,
+    clearedCache,
+    ...trackedStats,
+    cacheStats: getCacheStats(DATA_DIR),
+    exportArchiveCount: countExportedArchives(DATA_DIR),
+  });
+}
+
+function handleRestoreHistory(data, app) {
+  const settings = loadSettings(DATA_DIR);
+  const { convId } = resolveTargetConversation(data, settings, app);
+  if (!convId) {
+    return jsonRes({ ok: false, error: '当前没有可恢复的会话' }, 404);
+  }
+  const restored = clearConversationWatermark(DATA_DIR, convId);
+  return jsonRes({ ok: true, conversationId: convId, restored });
+}
+
 function handleManualExport(data, app) {
   const settings = loadSettings(DATA_DIR);
   const { convId, transcriptPath } = resolveTargetConversation(data, settings, app);
   if (!convId || !transcriptPath) {
     return jsonRes({ ok: false, error: '当前没有可导出的会话' }, 404);
   }
-  const parsed = readThinkingSteps(transcriptPath);
+  const wm = getConversationWatermark(DATA_DIR, convId);
+  const maxSteps = Number(settings?.paths?.sidebar?.maxRetainedSteps) || 0;
+  const parsed = readThinkingSteps(transcriptPath, { maxSteps, afterStepIdx: wm ? wm.afterStepIdx : -1 });
   const records = parsed.steps.map((s) => {
     const hit = lookupCachedReasoning(DATA_DIR, s.thinking, settings);
     return {
@@ -603,6 +710,8 @@ app.api('/api/settings/reset', (data) => handleResetSettings(data), 'POST');
 app.api('/api/translate', (data) => handleManualTranslate(data, app), 'POST');
 app.api('/api/test-provider', (data) => handleTestProvider(data), 'POST');
 app.api('/api/cache/clear', () => handleClearCache(), 'POST');
+app.api('/api/history/clear', (data) => handleClearHistory(data, app), 'POST');
+app.api('/api/history/restore', (data) => handleRestoreHistory(data, app), 'POST');
 app.api('/api/export', (data) => handleManualExport(data, app), 'POST');
 
 console.log(`[cot-translator] data dir: ${DATA_DIR}`);

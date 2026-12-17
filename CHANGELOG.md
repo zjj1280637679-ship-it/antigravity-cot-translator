@@ -4,6 +4,14 @@ All notable changes to **Antigravity CoT Translator** are documented in this fil
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-17
+
+### Added
+- **Unlimited Reasoning Step Retention**: Removed the hardcoded 200-step canvas ceiling; added configurable `paths.sidebar.maxRetainedSteps` (`0` = unlimited by default, or `50..10000`). Raised shared translation cache capacity to 40,000 entries (`2500` per bucket x 16 buckets).
+- **Non-Destructive Canvas & History Clearing**:
+  - Added `POST /api/history/clear` (`scope: "current"` sets a reversible per-conversation watermark without deleting Antigravity transcripts; `scope: "all"` also purges tracked active state, local Markdown archives, and translation cache) and `POST /api/history/restore`.
+  - Added **Clear** button in the canvas toolbar, **History & Cache** controls in Settings Section 5, a reversible cleared-history banner, and Command Palette (`Cmd/Ctrl+K`) actions across all 12 UI locales.
+
 ## [1.0.0] - 2026-12-06
 
 ### Added
